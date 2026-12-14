@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070C12">
+<title>أمانة للتوصيل — لوحة توزيع الطلبات</title>
+<meta name="description" content="لوحة الموزّع اليومية لشركة أمانة للتوصيل — توزيع طلبات اليوم على السائقين بأقل زمن توصيل كلي.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%230B131C'/%3E%3Cpath d='M11 28c0-6 5-7 9-8s9-2 9-8' stroke='%23E9B44C' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='11' cy='28' r='3.2' fill='%23E9B44C'/%3E%3Ccircle cx='29' cy='12' r='3.2' fill='%232FD3A6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#070C12;--bg2:#0B131C;--panel:#101A24;--panel2:#14212D;
+  --line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.14);
+  --ink:#E9F0F7;--ink2:#B7C6D5;--muted:#7C90A3;
+  --gold:#E9B44C;--gold2:#F6D491;--teal:#2FD3A6;--red:#FF7B7B;--blue:#6AA8FF;
+  --r:18px;--rs:12px;--rl:24px;
+  --shadow:0 20px 44px -26px rgba(0,0,0,.95);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --font:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --safe:env(safe-area-inset-bottom,0px);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);
+  font-size:15px;line-height:1.6;font-weight:400;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  min-height:100dvh;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(680px 420px at 88% -6%,rgba(233,180,76,.13),transparent 62%),
+    radial-gradient(720px 500px at 4% 4%,rgba(47,211,166,.09),transparent 60%),
+    radial-gradient(900px 700px at 50% 110%,rgba(106,168,255,.07),transparent 65%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:100% 3px;
+}
+.wrap{position:relative;z-index:1;max-width:580px;margin:0 auto;padding:0 15px calc(112px + var(--safe))}
+h1,h2,h3,h4,p{margin:0}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;font-size:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+b,strong{font-weight:600}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+::selection{background:rgba(233,180,76,.28)}
+:focus-visible{outline:2px solid rgba(233,180,76,.65);outline-offset:2px;border-radius:8px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;gap:11px;
+  padding:13px 15px 12px;margin:0 -15px 14px;
+  background:linear-gradient(180deg,rgba(7,12,18,.96),rgba(7,12,18,.78));
+  backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border-bottom:1px solid var(--line);
+}
+.mark{
+  flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(150deg,#16222E,#0C151E);border:1px solid var(--line2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 18px -12px #000;
+}
+.mark svg{width:26px;height:26px;display:block}
+.brand{min-width:0;flex:1}
+.brand h1{font-size:16.5px;font-weight:600;letter-spacing:-.2px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{font-size:11.5px;color:var(--muted);font-weight:400;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today{
+  flex:0 0 auto;text-align:center;padding:6px 10px;border-radius:11px;
+  background:rgba(233,180,76,.09);border:1px solid rgba(233,180,76,.22);
+}
+.today span{display:block;font-size:10px;color:var(--gold2);opacity:.85;line-height:1.3}
+.today b{display:block;font-size:12.5px;font-weight:600;color:var(--gold2);line-height:1.35}
+
+/* ---------- screens ---------- */
+.screen{display:none}
+.screen.on{display:block;animation:rise .46s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.sec-head h2{font-size:19px;font-weight:600;letter-spacing:-.3px}
+.sec-head p{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* ---------- stat strip ---------- */
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.stat{
+  background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  border:1px solid var(--line);border-radius:15px;padding:11px 10px 10px;position:relative;overflow:hidden;
+}
+.stat::after{content:"";position:absolute;inset-inline:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
+.stat b{display:block;font-size:20px;font-weight:600;line-height:1.15;letter-spacing:-.5px}
+.stat span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.stat.gold b{color:var(--gold2)}
+.stat.teal b{color:var(--teal)}
+
+/* ---------- cards ---------- */
+.card{
+  background:linear-gradient(180deg,var(--panel),#0C151E);
+  border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;
+  transition:border-color .3s var(--ease),transform .18s var(--ease),box-shadow .3s var(--ease);
+}
+.card+.card{margin-top:10px}
+.card.tap{cursor:pointer}
+.card.tap:active{transform:scale(.988)}
+.card.open{border-color:rgba(233,180,76,.3);box-shadow:0 20px 44px -26px rgba(0,0,0,.95),0 0 0 1px rgba(233,180,76,.07)}
+.card-h{display:flex;align-items:center;gap:11px;padding:13px 14px}
+.card-h .grow{min-width:0;flex:1}
+.card-h .t{font-size:14.5px;font-weight:600;letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-h .s{font-size:11.5px;color:var(--muted);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.code{
+  flex:0 0 auto;font-size:11.5px;font-weight:600;color:var(--gold2);letter-spacing:.3px;
+  background:rgba(233,180,76,.1);border:1px solid rgba(233,180,76,.24);
+  border-radius:9px;padding:5px 8px;line-height:1;direction:ltr;
+}
+.chev{flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;color:var(--muted);transition:transform .38s var(--ease),color .3s}
+.card.open .chev{transform:rotate(180deg);color:var(--gold)}
+.exp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s var(--ease)}
+.exp>div{overflow:hidden}
+.card.open .exp{grid-template-rows:1fr}
+.exp-in{padding:0 14px 14px;border-top:1px solid var(--line);margin-top:1px}
+.exp-in>*:first-child{margin-top:12px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font-size:11.5px;padding:4px 9px;border-radius:999px;line-height:1.5;
+  background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--ink2);white-space:nowrap;
+}
+.chip.gold{background:rgba(233,180,76,.11);border-color:rgba(233,180,76,.26);color:var(--gold2)}
+.chip.teal{background:rgba(47,211,166,.1);border-color:rgba(47,211,166,.26);color:#8DF0D4}
+.chip.red{background:rgba(255,123,123,.11);border-color:rgba(255,123,123,.3);color:#FFB4B4}
+.chip.blue{background:rgba(106,168,255,.1);border-color:rgba(106,168,255,.26);color:#B4D2FF}
+.chip.dim{color:var(--muted)}
+
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.06);font-size:13px}
+.rowline:last-child{border-bottom:0}
+.rowline span{color:var(--muted);font-size:12px}
+.rowline b{font-weight:600}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 16px;border-radius:13px;font-size:14px;font-weight:600;
+  transition:transform .16s var(--ease),filter .2s,background .2s;
+}
+.btn:active{transform:scale(.972)}
+.btn.pri{
+  background:linear-gradient(135deg,var(--gold),#D89B31);color:#1A1206;
+  box-shadow:0 14px 30px -16px rgba(233,180,76,.85),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--ink2)}
+.btn.ghost:hover{background:rgba(255,255,255,.085)}
+.btn.wide{width:100%}
+.btn.sm{padding:8px 12px;font-size:12.5px;border-radius:10px}
+.btn svg{width:17px;height:17px}
+
+/* ---------- driver / route ---------- */
+.drv-badge{
+  flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  font-size:13px;font-weight:600;color:var(--gold2);
+  background:linear-gradient(150deg,rgba(233,180,76,.18),rgba(233,180,76,.06));
+  border:1px solid rgba(233,180,76,.24);
+}
+.drv-badge.t{color:#8DF0D4;background:linear-gradient(150deg,rgba(47,211,166,.18),rgba(47,211,166,.05));border-color:rgba(47,211,166,.24)}
+.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .7s var(--ease)}
+.bar i.hi{background:linear-gradient(90deg,#E4703F,#FFB27B)}
+.bar i.ok{background:linear-gradient(90deg,var(--teal),#7BF0CE)}
+
+.stops{position:relative;margin-top:4px}
+.stop{display:grid;grid-template-columns:22px 1fr;gap:9px;position:relative;padding-bottom:14px}
+.stop:last-child{padding-bottom:2px}
+.stop .dot{
+  width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:600;
+  background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--ink2);z-index:1;
+}
+.stop .dot.g{background:rgba(233,180,76,.16);border-color:rgba(233,180,76,.45);color:var(--gold2)}
+.stop::before{content:"";position:absolute;inset-inline-start:10.5px;top:22px;bottom:0;width:1px;background:linear-gradient(180deg,var(--line2),rgba(255,255,255,.03))}
+.stop:last-child::before{display:none}
+.stop .body{min-width:0;padding-top:1px}
+.stop .top{display:flex;align-items:baseline;gap:7px;justify-content:space-between}
+.stop .nm{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop .tm{font-size:12px;color:var(--gold2);font-weight:600;flex:0 0 auto;direction:ltr}
+.stop .meta{font-size:11.5px;color:var(--muted);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* ---------- kpis ---------- */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}
+.kpi{background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:15px;padding:12px 12px 11px}
+.kpi b{display:block;font-size:19px;font-weight:600;letter-spacing:-.4px;line-height:1.25}
+.kpi span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.kpi.gold b{color:var(--gold2)}
+.kpi.teal b{color:var(--teal)}
+
+.empty{text-align:center;padding:34px 20px 30px;border:1px dashed rgba(255,255,255,.11);border-radius:var(--rl);background:rgba(255,255,255,.014)}
+.empty .ic{width:52px;height:52px;margin:0 auto 12px;border-radius:16px;display:grid;place-items:center;background:rgba(233,180,76,.09);border:1px solid rgba(233,180,76,.2);color:var(--gold)}
+.empty .ic svg{width:26px;height:26px}
+.empty h3{font-size:15px;font-weight:600}
+.empty p{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.65}
+
+.note{display:flex;gap:9px;padding:11px 12px;border-radius:13px;background:rgba(233,180,76,.06);border:1px solid rgba(233,180,76,.16);font-size:12px;color:var(--ink2);line-height:1.65}
+.note.warn{background:rgba(255,123,123,.07);border-color:rgba(255,123,123,.22);color:#FFC7C7}
+.note.teal{background:rgba(47,211,166,.06);border-color:rgba(47,211,166,.18)}
+.note b{color:var(--gold2)}
+.note.warn b{color:#FFB4B4}
+
+/* ---------- model tab ---------- */
+.mcard{padding:15px 14px}
+.mcard h3{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mcard h3 .n{width:21px;height:21px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:600;background:rgba(233,180,76,.13);color:var(--gold2);border:1px solid rgba(233,180,76,.24);flex:0 0 auto}
+.mcard p{font-size:13px;color:var(--ink2);line-height:1.85}
+.mcard p+p{margin-top:7px}
+.mcard ul{margin:7px 0 0;padding-inline-start:16px;font-size:13px;color:var(--ink2);line-height:1.9}
+.mcard li::marker{color:var(--gold)}
+.eq{
+  direction:ltr;text-align:left;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  font-size:12.5px;line-height:2;color:#DCE8F3;background:rgba(0,0,0,.34);
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:9px 0 4px;
+  overflow-x:auto;white-space:pre;
+}
+.eq em{color:var(--gold2);font-style:normal}
+.gloss{font-size:12px;color:var(--muted);line-height:1.8;margin-top:6px}
+.matrix{overflow-x:auto;margin-top:9px;border:1px solid var(--line);border-radius:12px}
+table.mx{border-collapse:collapse;font-size:11.5px;width:100%;min-width:340px}
+table.mx th,table.mx td{padding:7px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+table.mx th{font-weight:600;color:var(--muted);font-size:10.5px;background:rgba(255,255,255,.03)}
+table.mx td{color:var(--ink2);font-variant-numeric:tabular-nums}
+table.mx td.best{color:var(--gold2);font-weight:600;background:rgba(233,180,76,.08)}
+table.mx tr:last-child td{border-bottom:0}
+
+ul.defs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+ul.defs li{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;font-size:12.5px;color:var(--ink2);line-height:1.75}
+ul.defs li b{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11.5px;color:var(--gold2);background:rgba(233,180,76,.08);border:1px solid rgba(233,180,76,.18);border-radius:7px;padding:1px 6px;white-space:nowrap;justify-self:start;line-height:1.7}
+ul.defs li b b{background:none;border:0;padding:0;color:var(--gold2)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px;margin-top:8px}
+.kv span{color:var(--muted)}
+.kv b{color:var(--ink2);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- tabbar ---------- */
+.tabbar{
+  position:fixed;inset-inline:0;bottom:0;z-index:40;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding:7px 8px calc(7px + var(--safe));
+  background:linear-gradient(180deg,rgba(9,14,20,.82),rgba(9,14,20,.97));
+  backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+  border-top:1px solid var(--line);
+}
+.tabbar .tb{
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 5px;border-radius:13px;
+  color:var(--muted);font-size:10.5px;font-weight:500;position:relative;transition:color .25s,background .25s,transform .16s var(--ease);
+}
+.tabbar .tb:active{transform:scale(.94)}
+.tabbar .tb svg{width:21px;height:21px;transition:transform .3s var(--ease)}
+.tabbar .tb.on{color:var(--gold2)}
+.tabbar .tb.on svg{transform:translateY(-1px)}
+.tabbar .tb.on::before{content:"";position:absolute;top:-7px;width:26px;height:2.5px;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 14px rgba(233,180,76,.7)}
+.tabbar .tb .dotmark{position:absolute;top:8px;inset-inline-end:calc(50% - 15px);width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 2px #0A1119}
+
+/* ---------- sheet ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
+.sheet-wrap.on{display:block}
+.backdrop{position:absolute;inset:0;background:rgba(3,6,10,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:fade .26s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{
+  position:absolute;inset-inline:0;bottom:0;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,#0F1A24,#0B141D);
+  border-top:1px solid var(--line2);border-radius:24px 24px 0 0;
+  padding:10px 15px calc(18px + var(--safe));
+  box-shadow:0 -30px 60px -30px #000;
+  animation:up .4s var(--ease) both;
+}
+@keyframes up{from{transform:translateY(102%)}to{transform:none}}
+.sheet .grab{width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.16);margin:0 auto 12px}
+.sheet h3{font-size:16px;font-weight:600;margin-bottom:3px}
+.sheet .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.045);
+  border:1px solid var(--line2);transition:border-color .2s,background .2s;appearance:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:rgba(233,180,76,.55);background:rgba(233,180,76,.05)}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237C90A3' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;padding-inline-start:12px;padding-inline-end:32px}
+.field input[type=time]{direction:ltr;text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sheet-actions{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:16px}
+.danger{color:#FFB4B4}
+
+.foot{margin:22px 0 6px;text-align:center;font-size:11px;color:rgba(124,144,163,.7);line-height:1.9}
+.foot b{color:var(--muted);font-weight:500}
+
+.toast{
+  position:fixed;inset-inline:0;bottom:calc(84px + var(--safe));z-index:80;display:flex;justify-content:center;pointer-events:none;
+}
+.toast span{
+  background:rgba(20,33,45,.97);border:1px solid rgba(47,211,166,.3);color:#C9F5E8;
+  padding:9px 15px;border-radius:99px;font-size:12.5px;box-shadow:0 16px 34px -18px #000;
+  animation:pop .35s var(--ease) both;
+}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
+
+.stagger>*{animation:rise .5s var(--ease) both}
+.stagger>*:nth-child(1){animation-delay:.02s}
+.stagger>*:nth-child(2){animation-delay:.06s}
+.stagger>*:nth-child(3){animation-delay:.1s}
+.stagger>*:nth-child(4){animation-delay:.14s}
+.stagger>*:nth-child(5){animation-delay:.18s}
+.stagger>*:nth-child(6){animation-delay:.22s}
+.stagger>*:nth-child(7){animation-delay:.26s}
+.stagger>*:nth-child(8){animation-delay:.3s}
+.stagger>*:nth-child(9){animation-delay:.34s}
+.stagger>*:nth-child(10){animation-delay:.38s}
+.stagger>*:nth-child(11){animation-delay:.42s}
+.stagger>*:nth-child(12){animation-delay:.46s}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+}
+@media (min-width:640px){
+  .wrap{max-width:620px}
+  body{font-size:15.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="mark">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M11 28c0-6 5-7 9-8s9-2 9-8" stroke="#E9B44C" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle cx="11" cy="28" r="3.2" fill="#E9B44C"/>
+        <circle cx="29" cy="12" r="3.2" fill="#2FD3A6"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <h1>أمانة للتوصيل</h1>
+      <p>لوحة توزيع الطلبات · طنطا</p>
+    </div>
+    <div class="today">
+      <span id="dayName">اليوم</span>
+      <b id="dayDate">—</b>
+    </div>
+  </header>
+
+  <!-- ============ الطلبات ============ -->
+  <section class="screen on" id="sc-orders">
+    <div class="sec-head">
+      <div>
+        <h2>طلبات اليوم</h2>
+        <p>كل طلب بمنطقته ووزنه ونافذة التسليم</p>
+      </div>
+      <button class="btn ghost sm" data-add="order">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        طلب
+      </button>
+    </div>
+    <div class="strip" id="orderStats"></div>
+    <div id="ordersList" class="stagger"></div>
+  </section>
+
+  <!-- ============ السائقون ============ -->
+  <section class="screen" id="sc-drivers">
+    <div class="sec-head">
+      <div>
+        <h2>السائقون</h2>
+        <p>الشيفت والمركبة وسعة الحمولة</p>
+      </div>
+      <button class="btn ghost sm" data-add="driver">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        سائق
+      </button>
+    </div>
+    <div class="strip" id="driverStats"></div>
+    <div id="driversList" class="stagger"></div>
+  </section>
+
+  <!-- ============ ورقة التوزيع ============ -->
+  <section class="screen" id="sc-plan">
+    <div class="sec-head">
+      <div>
+        <h2>ورقة التوزيع</h2>
+        <p id="planSub">جاهزة للحساب على بيانات اليوم</p>
+      </div>
+    </div>
+    <div id="planBody"></div>
+  </section>
+
+  <!-- ============ الإطار العلمي ============ -->
+  <section class="screen" id="sc-model">
+    <div class="sec-head">
+      <div>
+        <h2>الإطار العلمي</h2>
+        <p>النموذج وطريقة الحل — قسم للمحاضر</p>
+      </div>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">١</span> المشكلة</h3>
+      <p>شركة توصيل صغيرة في طنطا عندها مجموعة طلبات اليوم ومجموعة سائقين. المطلوب: توزيع كل طلب على سائق واحد بحيث يكون <b>إجمالي زمن التوصيل أقل ما يمكن</b>، مع عدم تجاوز سعة مركبة أي سائق، وعدم تجاوز طول شيفته، واحترام نافذة الوقت التي طلبها العميل.</p>
+      <p>هذا هو نموذج الإسناد (Assignment Problem) الذي دُرِس في المحاضرة التاسعة، بصيغة معمّمة (Generalized Assignment) لأن السائق قد يستلم أكثر من طلب في الشيفت الواحد، فتصبح المصفوفة غير مربعة والقيود أكثر من قيد الإسناد وحده.</p>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">٢</span> النموذج الرياضي</h3>
+      <p>المجموعات: الطلبات <span dir="ltr">i = 1..n</span>، السائقون <span dir="ltr">j = 1..m</span>.</p>
+      <div class="eq">min Z = <em>Σᵢ Σⱼ cᵢⱼ xᵢⱼ</em>
+
+s.t.  Σⱼ xᵢⱼ = 1        ∀ i
+      Σᵢ wᵢ xᵢⱼ ≤ Qⱼ     ∀ j
+      Tⱼ(x) ≤ Sⱼ         ∀ j
+      aᵢ ≤ tᵢ ≤ bᵢ       ∀ i
+      xᵢⱼ ∈ {0,1}</div>
+      <ul class="defs">
+        <li><b dir="ltr">xᵢⱼ</b><span>١ إذا أُسند الطلب i للسائق j، و٠ غير ذلك.</span></li>
+        <li><b dir="ltr">cᵢⱼ</b><span>زمن تسليم الطلب i إذا أسنده للسائق j (انتقال + خدمة + انتظار حتى نافذته).</span></li>
+        <li><b dir="ltr">wᵢ</b><span>وزن الطلب، و<b dir="ltr">Qⱼ</b> سعة مركبة السائق j.</span></li>
+        <li><b dir="ltr">Tⱼ(x)</b><span>زمن مسار السائق j بعد ترتيب زياراته، و<b dir="ltr">Sⱼ</b> طول شيفته.</span></li>
+        <li><b dir="ltr">[aᵢ , bᵢ]</b><span>نافذة التسليم التي طلبها العميل.</span></li>
+      </ul>
+      <p class="gloss">القيد الأول: كل طلب يُسند لسائق واحد فقط. الثاني: مجموع أوزان طلبات السائق لا يتجاوز سعة مركبته. الثالث: زمن المسار لا يتجاوز طول الشيفت. الرابع: التسليم داخل نافذة الوقت. الخامس: المتغير ثنائي، إما ٠ أو ١.</p>
+      <p class="gloss">الهدف بهذا الشكل هو تقليل <b>مجموع أزمنة التسليم</b> لكل الطلبات، أي أن العميل يستلم طلبه في أقرب وقت ممكن. ويُضاف إلى المعامل <span dir="ltr">cᵢⱼ</span> حد صغير لزمن الانتقال كفاصل عند التساوي، وعقوبة كبيرة لأي طلب يخرج عن نافذته أو أي سائق يتجاوز شيفته، حتى لا يُقبل حل يخالف القيود أبداً.</p>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">٣</span> معامل التكلفة cᵢⱼ</h3>
+      <p>التكلفة ليست مسافة فقط، بل الزمن الذي يدفعه السائق فعلاً:</p>
+      <div class="eq">cᵢⱼ = d(j, i) / vⱼ × 60 + sᵢ</div>
+      <ul class="defs">
+        <li><b dir="ltr">d(j, i)</b><span>مسافة الطريق من موقع السائق j إلى منطقة الطلب i.</span></li>
+        <li><b dir="ltr">vⱼ</b><span>متوسط سرعة مركبة السائق داخل المدينة.</span></li>
+        <li><b dir="ltr">sᵢ</b><span>زمن الخدمة عند العميل: تحميل، تسليم، توقيع.</span></li>
+      </ul>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">٤</span> طريقة الحل</h3>
+      <ul>
+        <li>بناء مصفوفة التكاليف <span dir="ltr">cᵢⱼ</span> من بيانات اليوم: زمن الانتقال من موقع السائق إلى منطقة الطلب + زمن الخدمة.</li>
+        <li>بناء ثلاثة حلول مبدئية بطريقة <b>الإدراج الأقل تكلفة</b> (Cheapest Insertion)، كل حل بترتيب مختلف للطلبات: الأضيق نافذة أولاً، الأثقل وزناً أولاً، الأبكر بداية أولاً. كل طلب يوضع عند السائق الذي يضيف أقل زيادة للهدف.</li>
+        <li>ترتيب زيارات كل سائق بطريقة <b>الجار الأقرب</b> (Nearest Neighbor) ثم تحسينه بـ <b dir="ltr">2-opt</b> بتبديل أزواج الزيارات كلما قلّ الزمن.</li>
+        <li>تحسين كل حل بـ <b>البحث المحلي</b>: نقل طلب من سائق لآخر (Relocate)، أو تبديل طلبين بين سائقين (Swap)، ويُقبل التغيير إذا خفّض الهدف وظل التوزيع ممكناً داخل السعة.</li>
+        <li>اختيار أفضل الحلول الثلاثة بعد التحسين، ثم التحقق النهائي من القيود الأربعة وإخراج الورقة: من يأخذ ماذا، بأي ترتيب، وفي أي ساعة.</li>
+      </ul>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">٥</span> لماذا لا تُستخدم طريقة المجرية مباشرة؟</h3>
+      <p>طريقة المجرية (Hungarian Method) تحل الحالة المربعة حيث كل سائق يأخذ طلباً واحداً فقط، وتصل إلى الحل الأمثل لتلك الحالة. في الواقع سائق واحد يأخذ عدة طلبات، والسعة والشيفت يمنعان بعض الإسنادات، فتصبح المسألة إسناداً معمماً (Generalized Assignment) وهي من نوع <span dir="ltr">NP-hard</span>. لذلك يستخدم الموقع بناء الحل ثم تحسينه بالبحث المحلي، ويضمن أن الناتج <b>حل أمثل محلياً</b> لا يمكن تحسينه بنقل أو تبديل طلب واحد.</p>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">٦</span> مساحة البحث</h3>
+      <div class="kv" id="complexityBox"></div>
+      <p class="gloss">عدد التوزيعات الممكنة قبل أي تقييد = <span dir="ltr">mⁿ</span>. تعدادها كاملاً غير عملي، لذلك يبني الموقع حلاً ثم يفحص آلاف التوزيعات البديلة (نقل وتبديل) ويحتفظ بالأفضل — والنتيجة حل أمثل محلياً يُحسب في أجزاء من الثانية داخل المتصفح.</p>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">٧</span> مصفوفة التكاليف الحالية (دقائق)</h3>
+      <p class="gloss">الصفوف = الطلبات، الأعمدة = السائقون. الخانة = زمن الانتقال من موقع السائق إلى منطقة الطلب + زمن الخدمة. الأخضر = أقل سائق لكل طلب.</p>
+      <div class="matrix"><table class="mx" id="mxTable"></table></div>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">٨</span> الافتراضات والمعاملات</h3>
+      <div class="kv" id="paramBox"></div>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">٩</span> ما تقيسه الورقة</h3>
+      <ul>
+        <li>الزمن الكلي لجميع المسارات، والزمن لكل سائق على حدة.</li>
+        <li>المسافة الكلية وتكلفة التشغيل التقديرية (وقود + أجر وقت السائق).</li>
+        <li>الطلبات التي خرجت عن نافذة وقتها، والسائقون الذين تجاوزوا شيفتهم.</li>
+        <li>السائقون الذين انتهى شيفتهم دون طلبات، والحمولة المتبقية في كل مركبة.</li>
+      </ul>
+    </div>
+
+    <div class="foot">
+      <b>أمانة للتوصيل</b> · شارع الجيش، طنطا · ٠٤٠ ٣٣٤ ١١٢٢<br>
+      لوحة داخلية للموزّع — تُحسب على بيانات اليوم المحفوظة على هذا الجهاز
+    </div>
+  </section>
+
+</div>
+
+<nav class="tabbar" role="tablist">
+  <button class="tb on" data-tab="orders" role="tab" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l3 3v7H4z"/><path d="M4 7V5h7v2"/><circle cx="8" cy="17" r="1.6"/><circle cx="15" cy="17" r="1.6"/></svg>
+    الطلبات
+  </button>
+  <button class="tb" data-tab="drivers" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.1"/><path d="M3.5 19c0-3 2.5-4.6 5.5-4.6s5.5 1.6 5.5 4.6"/><path d="M16 6.2a3 3 0 0 1 0 5.6M17.5 19c0-2.3-.8-3.7-2-4.4"/></svg>
+    السائقون
+  </button>
+  <button class="tb" data-tab="plan" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v9a4 4 0 0 0 4 4h8"/><circle cx="6" cy="4" r="1.8"/><circle cx="18" cy="17" r="2"/><path d="M14 20h-2"/></svg>
+    التوزيع
+  </button>
+  <button class="tb" data-tab="model" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l7 4v8l-7 4-7-4V8z"/><path d="M12 12l7-4M12 12v8M12 12L5 8"/></svg>
+    الإطار العلمي
+  </button>
+</nav>
+
+<div class="sheet-wrap" id="sheetWrap" aria-hidden="true">
+  <div class="backdrop" data-close="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+
+/* ================= البيانات والمعاملات ================= */
+var KEY='amana-dispatch-v1';
+var ROAD=1.35;            // معامل تحويل المسافة الأفقية إلى مسافة طرق
+var RATE=35;              // أجر ساعة السائق (ج.م)
+var SVC_BASE=5;           // زمن الخدمة الثابت (دقيقة)
+var SVC_KG=0.25;          // زيادة زمن الخدمة لكل كجم
+
+var VEHICLES={
+  moto:{label:'موتوسيكل', speed:22, costPerKm:0.55},
+  tuk:{label:'تروسيكل', speed:17, costPerKm:0.95},
+  van:{label:'ربع نقل', speed:19, costPerKm:1.75},
+  car:{label:'سيارة ملاكي', speed:23, costPerKm:1.35}
+};
+
+var AREAS=[
+  {id:'wasat',   name:'وسط البلد',    x:0,    y:0},
+  {id:'badawi',  name:'السيد البدوي', x:-0.6, y:0.5},
+  {id:'bahr',    name:'البحر',        x:-1.2, y:1.2},
+  {id:'galaa',   name:'شارع الجلاء',  x:0.9,  y:-0.5},
+  {id:'mahatta', name:'المحطة',       x:1.4,  y:0.3},
+  {id:'abdallah',name:'سيدي عبد الله',x:-2.1, y:-0.8},
+  {id:'univ',    name:'جامعة طنطا',   x:-1.6, y:-1.5},
+  {id:'stad',    name:'الاستاد',      x:1.9,  y:1.6},
+  {id:'ghafria', name:'الغفرية',      x:2.3,  y:-0.9}
+];
+
+function t2m(s){ if(!s) return 0; var p=String(s).split(':'); return (+p[0])*60+(+p[1]||0); }
+function m2t(m){ m=Math.max(0,Math.round(m)); var h=Math.floor(m/60)%24, mm=m%60; return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm; }
+
+var DEFAULTS={
+  seq:1050,
+  drivers:[
+    {id:'d1', name:'محمد عبد الرحمن', vehicle:'moto', cap:25,  from:t2m('09:00'), to:t2m('17:00'), area:'wasat'},
+    {id:'d2', name:'أحمد سعيد',       vehicle:'moto', cap:25,  from:t2m('12:00'), to:t2m('20:00'), area:'badawi'},
+    {id:'d3', name:'كريم مصطفى',      vehicle:'tuk',  cap:80,  from:t2m('10:00'), to:t2m('18:00'), area:'bahr'},
+    {id:'d4', name:'عمرو حسن',        vehicle:'van',  cap:250, from:t2m('09:00'), to:t2m('17:00'), area:'mahatta'},
+    {id:'d5', name:'محمود فتحي',      vehicle:'moto', cap:25,  from:t2m('14:00'), to:t2m('22:00'), area:'galaa'}
+  ],
+  orders:[
+    {id:'o1',  code:'1041', customer:'صيدلية النور',      area:'wasat',    weight:3,  from:t2m('10:00'), to:t2m('12:00'), note:'أدوية — تسليم بيد الصيدلي'},
+    {id:'o2',  code:'1042', customer:'مطعم البركة',        area:'badawi',   weight:6,  from:t2m('13:00'), to:t2m('15:00'), note:''},
+    {id:'o3',  code:'1043', customer:'مكتبة الأندلس',      area:'galaa',    weight:2,  from:t2m('11:00'), to:t2m('13:00'), note:''},
+    {id:'o4',  code:'1044', customer:'دلتا للأدوات',       area:'mahatta',  weight:18, from:t2m('15:00'), to:t2m('17:00'), note:'كرتونة كبيرة — يحتاج تحميل'},
+    {id:'o5',  code:'1045', customer:'سوبر ماركت الأسرة',  area:'bahr',     weight:12, from:t2m('16:00'), to:t2m('18:00'), note:''},
+    {id:'o6',  code:'1046', customer:'كافيه الميدان',      area:'wasat',    weight:4,  from:t2m('14:00'), to:t2m('16:00'), note:''},
+    {id:'o7',  code:'1047', customer:'معمل تحاليل الحياة', area:'univ',     weight:1,  from:t2m('12:00'), to:t2m('14:00'), note:'عيّنات — تُسلَّم أولاً'},
+    {id:'o8',  code:'1048', customer:'أثاث السلام',        area:'stad',     weight:35, from:t2m('15:00'), to:t2m('19:00'), note:'كنبة — يحتاج مساحة'},
+    {id:'o9',  code:'1049', customer:'صيدلية الشفاء',      area:'abdallah', weight:5,  from:t2m('17:00'), to:t2m('20:00'), note:''},
+    {id:'o10', code:'1050', customer:'بوتيك لمار',         area:'ghafria',  weight:2,  from:t2m('10:00'), to:t2m('14:00'), note:''}
+  ]
+};
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+var state=load();
+
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var s=JSON.parse(raw);
+      if(s && s.drivers && s.orders && s.drivers.length) return s;
+    }
+  }catch(e){}
+  return clone(DEFAULTS);
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ================= الحسابات ================= */
+function areaOf(id){ for(var i=0;i<AREAS.length;i++) if(AREAS[i].id===id) return AREAS[i]; return AREAS[0]; }
+function areaName(id){ return areaOf(id).name; }
+function km(aId,bId){ var A=areaOf(aId),B=areaOf(bId); return Math.sqrt((A.x-B.x)*(A.x-B.x)+(A.y-B.y)*(A.y-B.y))*ROAD; }
+function svc(o){ return SVC_BASE + o.weight*SVC_KG; }
+function travel(aId,bId,veh){ return km(aId,bId)/VEHICLES[veh].speed*60; }
+function vehicleLabel(v){ return (VEHICLES[v]||VEHICLES.moto).label; }
+
+var EVALS=0;
+
+function evalRoute(driver, seq){
+  var v=VEHICLES[driver.vehicle]||VEHICLES.moto;
+  var t=driver.from, pos=driver.area, dist=0, late=0, stops=[], weight=0, travelSum=0, svcSum=0;
+  for(var i=0;i<seq.length;i++){
+    var o=seq[i];
+    var d=km(pos,o.area);
+    dist+=d;
+    var tm=d/v.speed*60;
+    travelSum+=tm;
+    t+=tm;
+    var wait=0;
+    if(t<o.from){ wait=o.from-t; t=o.from; }
+    var lateBy=Math.max(0,t-o.to);
+    late+=lateBy;
+    stops.push({o:o, arrive:t, wait:wait, late:lateBy, depart:t-tm});
+    var s=svc(o);
+    svcSum+=s;
+    t+=s;
+    pos=o.area;
+    weight+=o.weight;
+  }
+  var end=t;
+  var dur=Math.max(0,end-driver.from);
+  var overtime=Math.max(0,end-driver.to);
+  var cost=dist*v.costPerKm + ((travelSum+svcSum)/60)*RATE;
+  var start=stops.length?Math.max(driver.from,stops[0].depart):driver.from;
+  return {driver:driver, seq:seq.slice(), stops:stops, dist:dist, dur:dur, end:end, late:late,
+          overtime:overtime, cost:cost, weight:weight, travel:travelSum, service:svcSum, start:start};
+}
+
+function nnSeq(driver, orders){
+  var rest=orders.slice(), pos=driver.area, out=[];
+  var v=VEHICLES[driver.vehicle]||VEHICLES.moto;
+  while(rest.length){
+    var bi=0, bd=Infinity;
+    for(var i=0;i<rest.length;i++){
+      var d=km(pos,rest[i].area)/v.speed*60;
+      if(d<bd){ bd=d; bi=i; }
+    }
+    out.push(rest[bi]); pos=rest[bi].area; rest.splice(bi,1);
+  }
+  return out;
+}
+
+var W_TRAVEL=0.6, W_WAIT=0, W_LATE=60, W_OVER=60;
+
+function routePenalty(r){
+  var w=0;
+  for(var i=0;i<r.stops.length;i++) w+=r.stops[i].wait;
+  return r.late*W_LATE + r.overtime*W_OVER + w*W_WAIT;
+}
+
+var routeCache={};
+function buildRoute(driver, orders){
+  if(!orders || !orders.length) return evalRoute(driver,[]);
+  var ids=orders.map(function(o){return o.id;}).sort().join(',');
+  var key=driver.id+'|'+driver.vehicle+'|'+driver.from+'|'+driver.to+'|'+driver.area+'|'+ids;
+  if(routeCache[key]) return routeCache[key];
+  var cands=[nnSeq(driver,orders)];
+  cands.push(orders.slice().sort(function(a,b){return a.from-b.from;}));
+  cands.push(orders.slice().sort(function(a,b){return a.to-b.to;}));
+  var best=null, bestS=Infinity, i, j, r, s;
+  for(i=0;i<cands.length;i++){
+    r=evalRoute(driver,cands[i]); s=routePenalty(r);
+    if(s<bestS-1e-9){ bestS=s; best=cands[i].slice(); }
+  }
+  var guard=0, improved=true;
+  while(improved && guard++<30){
+    improved=false;
+    for(i=0;i<best.length-1;i++){
+      for(j=i+1;j<best.length;j++){
+        var cand=best.slice(0,i).concat(best.slice(i,j+1).reverse(), best.slice(j+1));
+        r=evalRoute(driver,cand); s=routePenalty(r);
+        if(s<bestS-1e-6){ bestS=s; best=cand; improved=true; }
+      }
+    }
+  }
+  var out=evalRoute(driver,best);
+  routeCache[key]=out;
+  return out;
+}
+
+function scoreRoutes(list){
+  var s=0, travel=0, delay=0;
+  for(var i=0;i<list.length;i++){
+    var r=list[i];
+    travel += r.travel;
+    for(var k2=0;k2<r.stops.length;k2++){
+      delay += Math.max(0, r.stops[k2].arrive - r.stops[k2].o.from);
+    }
+    s += routePenalty(r);
+  }
+  return s + delay + travel*W_TRAVEL;
+}
+
+function evalAssign(assign, orders, drivers){
+  var list=[], i, k;
+  for(i=0;i<drivers.length;i++){
+    var seq=[];
+    for(k=0;k<orders.length;k++) if(assign[k]===drivers[i].id) seq.push(orders[k]);
+    list.push(buildRoute(drivers[i],seq));
+  }
+  EVALS++;
+  return {routes:list, score:scoreRoutes(list)};
+}
+
+function weightOfSet(assign, orders, driverId){
+  var w=0;
+  for(var i=0;i<orders.length;i++) if(assign[i]===driverId) w+=orders[i].weight;
+  return w;
+}
+
+/* ---------- بناء حل مبدئي ---------- */
+function construct(orders, drivers, sortFn){
+  var idx=orders.map(function(o,i){return i;}).sort(sortFn(orders));
+  var assign=new Array(orders.length), load={}, sets={};
+  drivers.forEach(function(d){ load[d.id]=0; sets[d.id]=[]; });
+  idx.forEach(function(i){
+    var o=orders[i], bestJ=null, bestS=Infinity;
+    drivers.forEach(function(d){
+      if(load[d.id]+o.weight>d.cap) return;
+      sets[d.id].push(o);
+      var r=buildRoute(d, sets[d.id]);
+      var s=scoreRoutes([r]);
+      sets[d.id].pop();
+      if(s<bestS){ bestS=s; bestJ=d.id; }
+    });
+    if(bestJ){ assign[i]=bestJ; load[bestJ]+=o.weight; sets[bestJ].push(o); }
+    else assign[i]=null;
+  });
+  return assign;
+}
+
+/* ---------- بحث محلي ---------- */
+function improve(assign, orders, drivers, budgetMs){
+  var n=orders.length, i, j, k;
+  var cur=assign.slice();
+  var curScore=evalAssign(cur,orders,drivers).score;
+  var t0=Date.now(), pass=0, improved=true;
+
+  while(improved && pass++<8 && (Date.now()-t0)<budgetMs){
+    improved=false;
+    for(i=0;i<n;i++){
+      if(!cur[i]) continue;
+      for(j=0;j<drivers.length;j++){
+        var dj=drivers[j];
+        if(dj.id===cur[i]) continue;
+        if(weightOfSet(cur,orders,dj.id)+orders[i].weight>dj.cap) continue;
+        var cand=cur.slice(); cand[i]=dj.id;
+        var s=evalAssign(cand,orders,drivers).score;
+        if(s<curScore-1e-6){ cur=cand; curScore=s; improved=true; }
+      }
+    }
+    for(i=0;i<n;i++){
+      for(k=i+1;k<n;k++){
+        if(cur[i]===cur[k]||!cur[i]||!cur[k]) continue;
+        var a=null,b=null;
+        for(j=0;j<drivers.length;j++){ if(drivers[j].id===cur[i]) a=drivers[j]; if(drivers[j].id===cur[k]) b=drivers[j]; }
+        if(!a||!b) continue;
+        if(weightOfSet(cur,orders,a.id)-orders[i].weight+orders[k].weight>a.cap) continue;
+        if(weightOfSet(cur,orders,b.id)-orders[k].weight+orders[i].weight>b.cap) continue;
+        var c2=cur.slice(); c2[i]=b.id; c2[k]=a.id;
+        var s2=evalAssign(c2,orders,drivers).score;
+        if(s2<curScore-1e-6){ cur=c2; curScore=s2; improved=true; }
+      }
+    }
+  }
+  return {assign:cur, score:curScore};
+}
+
+/* ---------- الحل الكامل ---------- */
+function solve(){
+  routeCache={}; EVALS=0;
+  var orders=state.orders.slice();
+  var drivers=state.drivers.slice();
+  if(!orders.length || !drivers.length) return {routes:[], unassigned:orders, drivers:drivers, orders:orders, baseline:null};
+
+  var starts=[
+    construct(orders,drivers,function(os){ return function(a,b){ return (os[a].to-os[b].to) || (os[b].weight-os[a].weight); }; }),
+    construct(orders,drivers,function(os){ return function(a,b){ return (os[b].weight-os[a].weight) || (os[a].to-os[b].to); }; }),
+    construct(orders,drivers,function(os){ return function(a,b){ return (os[a].from-os[b].from) || (os[a].to-os[b].to); }; })
+  ];
+
+  var best=null, i;
+  for(i=0;i<starts.length;i++){
+    var res=improve(starts[i], orders, drivers, 420);
+    if(!best || res.score<best.score) best=res;
+  }
+  var assign=best.assign;
+
+  /* إصلاح أي طلب لم يجد سعة */
+  for(i=0;i<orders.length;i++){
+    if(assign[i]) continue;
+    var pick=null, room=-1;
+    for(var j=0;j<drivers.length;j++){
+      var r=drivers[j].cap-weightOfSet(assign,orders,drivers[j].id);
+      if(r>=orders[i].weight && r>room){ room=r; pick=drivers[j].id; }
+    }
+    assign[i]=pick;
+  }
+
+  var ev=evalAssign(assign, orders, drivers);
+  var routes=ev.routes, unassigned=[];
+  for(i=0;i<orders.length;i++) if(!assign[i]) unassigned.push(orders[i]);
+
+  /* توزيع تقليدي للمقارنة: كل طلب لأقرب سائق بترتيب وصوله */
+  var base=new Array(orders.length);
+  for(i=0;i<orders.length;i++) base[i]=null;
+  var bl={};
+  for(i=0;i<orders.length;i++){
+    var bj=null, bv=Infinity;
+    for(var j2=0;j2<drivers.length;j2++){
+      var d2=drivers[j2];
+      if(d2.cap<orders[i].weight) continue;
+      var used=bl[d2.id]||0;
+      if(used+orders[i].weight>d2.cap) continue;
+      var val=travel(d2.area,orders[i].area,d2.vehicle)+svc(orders[i])+used*0.8;
+      if(val<bv){ bv=val; bj=d2.id; }
+    }
+    if(bj){ base[i]=bj; bl[bj]=(bl[bj]||0)+orders[i].weight; }
+  }
+  var baseScore=null, baseMean=null;
+  var allBase=true;
+  for(i=0;i<base.length;i++) if(!base[i]) allBase=false;
+  if(allBase){
+    var bev=evalAssign(base, orders, drivers);
+    baseScore=bev.score;
+    var bs=0, bn=0;
+    bev.routes.forEach(function(r){ r.stops.forEach(function(st){ bs+=st.arrive; bn++; }); });
+    baseMean=bn?bs/bn:null;
+  }
+
+  var totalTime=0,totalDist=0,totalCost=0,totalLate=0,totalOver=0,covered=0,sumArrive=0,lastEnd=0,workTime=0;
+  routes.forEach(function(r){
+    if(!r.seq.length) return;
+    totalTime+=r.dur; totalDist+=r.dist; totalCost+=r.cost;
+    totalLate+=r.late; totalOver+=r.overtime; covered+=r.seq.length;
+    workTime+=r.travel+r.service;
+    r.stops.forEach(function(st){ sumArrive+=st.arrive; });
+    if(r.end>lastEnd) lastEnd=r.end;
+  });
+
+  return {
+    routes:routes, drivers:drivers, orders:orders, unassigned:unassigned,
+    totalTime:totalTime, totalDist:totalDist, totalCost:totalCost,
+    totalLate:totalLate, totalOvertime:totalOver, covered:covered,
+    workTime:workTime, meanArrive: covered? sumArrive/covered : 0, lastEnd:lastEnd,
+    baselineScore:baseScore, baselineMean:baseMean, evals:EVALS,
+    at:new Date()
+  };
+}
+
+/* ================= تنسيق ================= */
+function fmtDur(min){
+  min=Math.max(0,Math.round(min));
+  var h=Math.floor(min/60), m=min%60;
+  if(h<=0) return m+' د';
+  if(m===0) return h+' س';
+  return h+' س '+m+' د';
+}
+function fmtKm(x){ return (Math.round(x*10)/10).toFixed(1); }
+function fmtMoney(x){ return Math.round(x).toLocaleString('en-US'); }
+function fmtKg(x){ return (Math.round(x*10)/10)+' كجم'; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+/* ================= عناصر ================= */
+function $(s,r){ return (r||document).querySelector(s); }
+function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+
+var plan=null;
+var sheetWrap=$('#sheetWrap'), sheet=$('#sheet');
+
+function openSheet(html){
+  sheet.innerHTML='<div class="grab"></div>'+html;
+  sheetWrap.classList.add('on');
+  sheetWrap.setAttribute('aria-hidden','false');
+  sheet.scrollTop=0;
+}
+function closeSheet(){
+  sheetWrap.classList.remove('on');
+  sheetWrap.setAttribute('aria-hidden','true');
+  sheet.innerHTML='';
+}
+function toast(msg){
+  var t=$('#toast');
+  t.innerHTML='<span>'+esc(msg)+'</span>';
+  clearTimeout(t._h);
+  t._h=setTimeout(function(){ t.innerHTML=''; },2200);
+}
+
+/* ================= التاريخ ================= */
+(function(){
+  var d=new Date();
+  try{
+    var wd=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long'}).format(d);
+    var dm=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'long'}).format(d);
+    $('#dayName').textContent=wd;
+    $('#dayDate').textContent=dm;
+  }catch(e){
+    $('#dayName').textContent='';
+    $('#dayDate').textContent=d.getDate()+'/'+(d.getMonth()+1);
+  }
+})();
+
+/* ================= التبويبات ================= */
+function setTab(name){
+  $$('.screen').forEach(function(s){ s.classList.remove('on'); });
+  var sc=$('#sc-'+name);
+  if(sc) sc.classList.add('on');
+  $$('.tabbar .tb').forEach(function(b){
+    var on=b.getAttribute('data-tab')===name;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-selected',on?'true':'false');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='plan') renderPlan();
+  if(name==='model') renderModel();
+}
+
+/* ================= الطلبات ================= */
+function renderOrders(){
+  var list=$('#ordersList');
+  var totalKg=state.orders.reduce(function(s,o){ return s+o.weight; },0);
+  var eve=state.orders.filter(function(o){ return o.to>=t2m('16:00'); }).length;
+  $('#orderStats').innerHTML=
+    '<div class="stat"><b class="num">'+state.orders.length+'</b><span>طلب اليوم</span></div>'+
+    '<div class="stat teal"><b class="num">'+fmtKg(totalKg)+'</b><span>إجمالي الحمولة</span></div>'+
+    '<div class="stat gold"><b class="num">'+eve+'</b><span>نوافذ بعد العصر</span></div>';
+
+  if(!state.orders.length){
+    list.innerHTML='<div class="empty"><div class="ic">'+ico('box')+'</div><h3>لا توجد طلبات</h3><p>أضف أول طلب لليوم وابدأ التوزيع.</p></div>';
+    return;
+  }
+  var sorted=state.orders.slice().sort(function(a,b){ return a.from-b.from; });
+  list.innerHTML=sorted.map(function(o){
+    return '<article class="card tap" data-order="'+o.id+'">'+
+      '<div class="card-h" data-toggle>'+
+        '<span class="code">'+esc(o.code)+'</span>'+
+        '<div class="grow">'+
+          '<div class="t">'+esc(o.customer)+'</div>'+
+          '<div class="s"><span>'+esc(areaName(o.area))+'</span><i>·</i><span>'+fmtKg(o.weight)+'</span><i>·</i><span class="num" dir="ltr">'+m2t(o.from)+' – '+m2t(o.to)+'</span></div>'+
+        '</div>'+
+        '<span class="chev">'+ico('chev')+'</span>'+
+      '</div>'+
+      '<div class="exp"><div><div class="exp-in">'+
+        (o.note?'<div class="rowline"><span>ملاحظة</span><b style="font-weight:500">'+esc(o.note)+'</b></div>':'')+
+        '<div class="rowline"><span>زمن الخدمة المتوقع</span><b>'+Math.round(svc(o))+' دقيقة</b></div>'+
+        '<div class="rowline"><span>النافذة</span><b class="num" dir="ltr">'+m2t(o.from)+' – '+m2t(o.to)+'</b></div>'+
+        '<div style="display:flex;gap:8px;margin-top:13px">'+
+          '<button class="btn ghost sm" data-edit-order="'+o.id+'">تعديل</button>'+
+          '<button class="btn ghost sm danger" data-del-order="'+o.id+'">حذف</button>'+
+        '</div>'+
+      '</div></div></div>'+
+    '</article>';
+  }).join('');
+}
+
+/* ================= السائقون ================= */
+function renderDrivers(){
+  var cap=state.drivers.reduce(function(s,d){ return s+d.cap; },0);
+  var vehicles={}; state.drivers.forEach(function(d){ vehicles[d.vehicle]=1; });
+  $('#driverStats').innerHTML=
+    '<div class="stat"><b class="num">'+state.drivers.length+'</b><span>سائق</span></div>'+
+    '<div class="stat teal"><b class="num">'+cap+'</b><span>سعة كلية (كجم)</span></div>'+
+    '<div class="stat gold"><b class="num">'+Object.keys(vehicles).length+'</b><span>أنواع مركبات</span></div>';
+
+  if(!state.drivers.length){
+    $('#driversList').innerHTML='<div class="empty"><div class="ic">'+ico('user')+'</div><h3>لا يوجد سائقون</h3><p>أضف السائقين المتاحين اليوم.</p></div>';
+    return;
+  }
+  $('#driversList').innerHTML=state.drivers.map(function(d){
+    var ini=(d.name||' ').trim().charAt(0);
+    return '<article class="card tap" data-driver="'+d.id+'">'+
+      '<div class="card-h" data-toggle>'+
+        '<div class="drv-badge'+(d.vehicle==='van'||d.vehicle==='tuk'?' t':'')+'">'+esc(ini)+'</div>'+
+        '<div class="grow">'+
+          '<div class="t">'+esc(d.name)+'</div>'+
+          '<div class="s"><span>'+vehicleLabel(d.vehicle)+'</span><i>·</i><span class="num" dir="ltr">'+m2t(d.from)+' – '+m2t(d.to)+'</span></div>'+
+        '</div>'+
+        '<span class="chip dim">'+d.cap+' كجم</span>'+
+        '<span class="chev">'+ico('chev')+'</span>'+
+      '</div>'+
+      '<div class="exp"><div><div class="exp-in">'+
+        '<div class="rowline"><span>سعة المركبة</span><b>'+d.cap+' كجم</b></div>'+
+        '<div class="rowline"><span>يبدأ من</span><b>'+esc(areaName(d.area))+'</b></div>'+
+        '<div class="rowline"><span>طول الشيفت</span><b>'+fmtDur(d.to-d.from)+'</b></div>'+
+        '<div style="display:flex;gap:8px;margin-top:13px">'+
+          '<button class="btn ghost sm" data-edit-driver="'+d.id+'">تعديل</button>'+
+          '<button class="btn ghost sm danger" data-del-driver="'+d.id+'">حذف</button>'+
+        '</div>'+
+      '</div></div></div>'+
+    '</article>';
+  }).join('');
+}
+
+/* ================= أيقونات ================= */
+function ico(n){
+  var p={
+    chev:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+    user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.4 7-5.4s7 1.8 7 5.4"/></svg>',
+    route:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v9a4 4 0 0 0 4 4h8"/><circle cx="6" cy="4" r="1.8"/><circle cx="18" cy="17" r="2"/></svg>',
+    bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>',
+    copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M6 15H5a1.6 1.6 0 0 1-1.6-1.6V5A1.6 1.6 0 0 1 5 3.4h8.4A1.6 1.6 0 0 1 15 5v1"/></svg>'
+  };
+  return p[n]||'';
+}
+
+/* ================= ورقة التوزيع ================= */
+function renderPlan(){
+  var box=$('#planBody'), sub=$('#planSub');
+  if(!plan){
+    sub.textContent='جاهزة للحساب على بيانات اليوم';
+    box.innerHTML=
+      '<div class="empty">'+
+        '<div class="ic">'+ico('route')+'</div>'+
+        '<h3>لم يُحسب توزيع اليوم بعد</h3>'+
+        '<p>'+state.orders.length+' طلب و'+state.drivers.length+' سائق. اضغط الزر ليُوزَّع كل طلب على سائق بحيث يكون إجمالي الزمن أقل ما يمكن، دون تجاوز سعة أي مركبة.</p>'+
+        '<button class="btn pri" style="margin-top:16px" data-run>'+ico('bolt')+' احسب التوزيع الأمثل</button>'+
+      '</div>'+
+      '<div class="note" style="margin-top:12px"><span>الحساب يحدث على هذا الجهاز من بيانات اليوم، ويستغرق أجزاء من الثانية.</span></div>';
+    return;
+  }
+
+  sub.textContent='محسوبة '+m2t(plan.at.getHours()*60+plan.at.getMinutes())+' على بيانات اليوم';
+
+  var kpis=
+    '<div class="kpis">'+
+      '<div class="kpi gold"><b class="num" dir="ltr">'+m2t(plan.meanArrive)+'</b><span>متوسط ساعة التسليم</span></div>'+
+      '<div class="kpi teal"><b class="num" dir="ltr">'+m2t(plan.lastEnd)+'</b><span>آخر طلب يُسلَّم</span></div>'+
+      '<div class="kpi"><b class="num">'+fmtKm(plan.totalDist)+' كم</b><span>المسافة الكلية</span></div>'+
+      '<div class="kpi"><b class="num">'+fmtMoney(plan.totalCost)+' ج.م</b><span>تكلفة التشغيل</span></div>'+
+    '</div>';
+
+  var active=plan.routes.filter(function(r){ return r.seq.length; }).length;
+  var idle=plan.routes.length-active;
+  var caption='<div style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px">'+
+      '<span class="chip gold">'+plan.covered+' طلب على '+active+' سائق</span>'+
+      '<span class="chip">زمن الحركة '+fmtDur(plan.workTime)+'</span>'+
+      (idle?'<span class="chip dim">'+idle+' سائق بلا طلبات</span>':'')+
+      (plan.totalLate>0?'<span class="chip red">تأخير '+Math.round(plan.totalLate)+' د</span>':'')+
+    '</div>';
+
+  var cmp='';
+  if(plan.baselineMean && plan.baselineMean>plan.meanArrive+1){
+    var delta=Math.round(plan.baselineMean-plan.meanArrive);
+    cmp='<div class="note teal" style="margin-bottom:12px"><span>التوزيع التقليدي (كل طلب لأقرب سائق بترتيب وصوله) كان يسلّم الطلب في المتوسط الساعة <b dir="ltr">'+m2t(plan.baselineMean)+'</b> — أي بعد <b>'+fmtDur(delta)+'</b> إضافية عن هذه الورقة.</span></div>';
+  }
+
+  var sorted=plan.routes.slice().sort(function(a,b){
+    if(!!a.seq.length!==!!b.seq.length) return a.seq.length?-1:1;
+    return a.driver.from-b.driver.from;
+  });
+
+  var cards=sorted.map(function(r,i){
+    var d=r.driver;
+    if(!r.seq.length){
+      return '<article class="card" style="opacity:.72">'+
+        '<div class="card-h">'+
+          '<div class="drv-badge" style="background:rgba(255,255,255,.05);border-color:var(--line);color:var(--muted)">'+esc((d.name||' ').charAt(0))+'</div>'+
+          '<div class="grow"><div class="t" style="color:var(--ink2)">'+esc(d.name)+'</div>'+
+            '<div class="s"><span>'+vehicleLabel(d.vehicle)+'</span><i>·</i><span class="num" dir="ltr">'+m2t(d.from)+' – '+m2t(d.to)+'</span></div></div>'+
+          '<span class="chip dim">بدون طلبات</span>'+
+        '</div>'+
+      '</article>';
+    }
+    var loadPct=Math.min(100,Math.round(r.weight/d.cap*100));
+    var barClass=loadPct>=85?'hi':(loadPct>=50?'':'ok');
+    var stops=r.stops.map(function(s,idx){
+      var o=s.o;
+      var flags=s.late>0.5
+        ? '<span class="chip red">تأخير '+Math.round(s.late)+' د</span>'
+        : '<span class="chip teal">في الموعد</span>';
+      return '<div class="stop">'+
+        '<div class="dot'+(idx===0?' g':'')+'">'+(idx+1)+'</div>'+
+        '<div class="body">'+
+          '<div class="top"><span class="nm">'+esc(o.customer)+'</span><span class="tm num">'+m2t(s.arrive)+'</span></div>'+
+          '<div class="meta"><span>'+esc(areaName(o.area))+'</span><i>·</i><span>'+fmtKg(o.weight)+'</span><i>·</i><span class="num" dir="ltr">#'+esc(o.code)+'</span>'+flags+'</div>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+
+    return '<article class="card tap'+(i===0?' open':'')+'" data-route="'+d.id+'">'+
+      '<div class="card-h" data-toggle>'+
+        '<div class="drv-badge'+(d.vehicle==='van'||d.vehicle==='tuk'?' t':'')+'">'+esc((d.name||' ').charAt(0))+'</div>'+
+        '<div class="grow">'+
+          '<div class="t">'+esc(d.name)+'</div>'+
+          '<div class="s"><span>'+vehicleLabel(d.vehicle)+'</span><i>·</i><span>'+r.seq.length+' طلبات</span><i>·</i><span>'+fmtKm(r.dist)+' كم</span></div>'+
+        '</div>'+
+        '<div style="text-align:center;flex:0 0 auto"><b class="num" style="font-size:13.5px;color:var(--gold2)" dir="ltr">'+m2t(r.end)+'</b><span style="display:block;font-size:10px;color:var(--muted)">آخر تسليم</span></div>'+
+        '<span class="chev">'+ico('chev')+'</span>'+
+      '</div>'+
+      '<div class="exp"><div><div class="exp-in">'+
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:2px"><span>الحمولة</span><span class="num">'+r.weight+' / '+d.cap+' كجم</span></div>'+
+        '<div class="bar"><i class="'+barClass+'" style="width:'+loadPct+'%"></i></div>'+
+        '<div class="stops" style="margin-top:14px">'+stops+'</div>'+
+        '<div class="rowline"><span>يبدأ التحرك</span><b class="num" dir="ltr">'+m2t(r.start)+'</b></div>'+
+        '<div class="rowline"><span>آخر تسليم</span><b class="num" dir="ltr">'+m2t(r.end)+'</b></div>'+
+        '<div class="rowline"><span>زمن الحركة</span><b>'+fmtDur(r.travel+r.service)+'</b></div>'+
+        '<div class="rowline"><span>المسافة والتكلفة</span><b class="num">'+fmtKm(r.dist)+' كم · '+fmtMoney(r.cost)+' ج.م</b></div>'+
+      '</div></div></div>'+
+    '</article>';
+  }).join('');
+
+  var warns=[];
+  plan.routes.forEach(function(r){
+    r.stops.forEach(function(s){
+      if(s.late>0.5) warns.push('الطلب <b dir="ltr">#'+esc(s.o.code)+'</b> وصل بعد نافذته بـ '+Math.round(s.late)+' دقيقة — راجع ترتيب المسار أو أضف سائقاً.');
+    });
+    if(r.overtime>0.5) warns.push('<b>'+esc(r.driver.name)+'</b> تجاوز نهاية شيفته بـ '+Math.round(r.overtime)+' دقيقة.');
+  });
+  plan.unassigned.forEach(function(o){
+    warns.push('الطلب <b dir="ltr">#'+esc(o.code)+'</b> ('+esc(o.customer)+') لم يجد سائقاً بسعة مناسبة.');
+  });
+
+  var warnBox=warns.length
+    ? '<div class="note warn" style="margin-top:12px;flex-direction:column;gap:6px">'+warns.map(function(w){return '<span>'+w+'</span>';}).join('')+'</div>'
+    : '<div class="note teal" style="margin-top:12px"><span>كل الطلبات داخل نوافذها، ولا سائق تجاوز سعته أو شيفته.</span></div>';
+
+  box.innerHTML=kpis+caption+cmp+'<div class="stagger">'+cards+'</div>'+warnBox+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px">'+
+      '<button class="btn pri" data-run>'+ico('bolt')+' إعادة الحساب</button>'+
+      '<button class="btn ghost" data-copy>'+ico('copy')+' نسخ الورقة</button>'+
+    '</div>'+
+    '<div class="foot">فُحصت '+plan.evals.toLocaleString('en-US')+' تركيبة توزيع بديلة داخل المتصفح</div>';
+}
+
+/* ================= الإطار العلمي ================= */
+function renderModel(){
+  var n=state.orders.length, m=state.drivers.length;
+  var space=Math.pow(m,n);
+  $('#complexityBox').innerHTML=
+    '<span>عدد الطلبات n</span><b>'+n+'</b>'+
+    '<span>عدد السائقين m</span><b>'+m+'</b>'+
+    '<span>عدد التوزيعات قبل التقييد (mⁿ)</span><b>'+ (space>1e12? space.toExponential(2) : space.toLocaleString('en-US')) +'</b>'+
+    '<span>توزيعات فُحصت في آخر حساب</span><b>'+((plan&&plan.evals)?plan.evals.toLocaleString('en-US'):'—')+'</b>';
+
+  var params=[];
+  Object.keys(VEHICLES).forEach(function(k){
+    var v=VEHICLES[k];
+    params.push('<span>'+v.label+' — سرعة / تكلفة الكيلومتر</span><b dir="ltr">'+v.speed+' km/h · '+v.costPerKm+' EGP</b>');
+  });
+  params.push('<span>معامل مسافة الطرق</span><b dir="ltr">×'+ROAD+'</b>');
+  params.push('<span>زمن الخدمة</span><b>'+SVC_BASE+' د + '+SVC_KG+' د/كجم</b>');
+  params.push('<span>أجر وقت السائق</span><b>'+RATE+' ج.م / ساعة</b>');
+  $('#paramBox').innerHTML=params.join('');
+
+  var head='<tr><th>الطلب</th>'+state.drivers.map(function(d){ return '<th>'+esc(d.name.split(' ')[0])+'</th>'; }).join('')+'</tr>';
+  var rows=state.orders.map(function(o){
+    var vals=state.drivers.map(function(d){ return travel(d.area,o.area,d.vehicle)+svc(o); });
+    var mn=Math.min.apply(null,vals);
+    return '<tr><td style="text-align:start">#'+esc(o.code)+'</td>'+vals.map(function(v){
+      return '<td class="'+(v<=mn+0.001?'best':'')+'">'+Math.round(v)+'</td>';
+    }).join('')+'</tr>';
+  }).join('');
+  $('#mxTable').innerHTML=head+rows;
+}
+
+/* ================= نماذج الإدخال ================= */
+function areaOptions(sel){
+  return AREAS.map(function(a){ return '<option value="'+a.id+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>'; }).join('');
+}
+function vehicleOptions(sel){
+  return Object.keys(VEHICLES).map(function(k){ return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+VEHICLES[k].label+'</option>'; }).join('');
+}
+
+function orderSheet(o){
+  var isNew=!o;
+  o=o||{customer:'',area:'wasat',weight:3,from:t2m('10:00'),to:t2m('14:00'),note:''};
+  openSheet(
+    '<h3>'+(isNew?'طلب جديد':'تعديل الطلب #'+esc(o.code))+'</h3>'+
+    '<p class="sub">'+(isNew?'يُضاف إلى طلبات اليوم':'التعديل يعيد ضبط ورقة التوزيع')+'</p>'+
+    '<div class="field"><label>اسم العميل</label><input id="f-customer" value="'+esc(o.customer)+'" placeholder="مثال: صيدلية النور" autocomplete="off"></div>'+
+    '<div class="grid2">'+
+      '<div class="field"><label>المنطقة</label><select id="f-area">'+areaOptions(o.area)+'</select></div>'+
+      '<div class="field"><label>الوزن (كجم)</label><input id="f-weight" type="number" inputmode="numeric" min="1" max="300" value="'+o.weight+'"></div>'+
+    '</div>'+
+    '<div class="grid2">'+
+      '<div class="field"><label>من الساعة</label><input id="f-from" type="time" value="'+m2t(o.from)+'"></div>'+
+      '<div class="field"><label>إلى الساعة</label><input id="f-to" type="time" value="'+m2t(o.to)+'"></div>'+
+    '</div>'+
+    '<div class="field"><label>ملاحظة للسائق (اختياري)</label><input id="f-note" value="'+esc(o.note||'')+'" placeholder="مثال: يحتاج تحميل" autocomplete="off"></div>'+
+    '<div class="sheet-actions"><button class="btn pri" data-save-order="'+(isNew?'':o.id)+'">حفظ الطلب</button><button class="btn ghost" data-close="1">إلغاء</button></div>'
+  );
+  setTimeout(function(){ var f=$('#f-customer'); if(f&&isNew) f.focus(); },320);
+}
+
+function driverSheet(d){
+  var isNew=!d;
+  d=d||{name:'',vehicle:'moto',cap:25,from:t2m('09:00'),to:t2m('17:00'),area:'wasat'};
+  openSheet(
+    '<h3>'+(isNew?'سائق جديد':'تعديل السائق')+'</h3>'+
+    '<p class="sub">الشيفت وسعة المركبة يحددان ما يستطيع السائق استلامه</p>'+
+    '<div class="field"><label>اسم السائق</label><input id="f-name" value="'+esc(d.name)+'" placeholder="مثال: محمد عبد الرحمن" autocomplete="off"></div>'+
+    '<div class="grid2">'+
+      '<div class="field"><label>المركبة</label><select id="f-vehicle">'+vehicleOptions(d.vehicle)+'</select></div>'+
+      '<div class="field"><label>سعة الحمولة (كجم)</label><input id="f-cap" type="number" inputmode="numeric" min="1" max="1000" value="'+d.cap+'"></div>'+
+    '</div>'+
+    '<div class="grid2">'+
+      '<div class="field"><label>بداية الشيفت</label><input id="f-from" type="time" value="'+m2t(d.from)+'"></div>'+
+      '<div class="field"><label>نهاية الشيفت</label><input id="f-to" type="time" value="'+m2t(d.to)+'"></div>'+
+    '</div>'+
+    '<div class="field"><label>يبدأ من منطقة</label><select id="f-area">'+areaOptions(d.area)+'</select></div>'+
+    '<div class="sheet-actions"><button class="btn pri" data-save-driver="'+(isNew?'':d.id)+'">حفظ السائق</button><button class="btn ghost" data-close="1">إلغاء</button></div>'
+  );
+  setTimeout(function(){ var f=$('#f-name'); if(f&&isNew) f.focus(); },320);
+}
+
+function confirmSheet(title,msg,attr,id){
+  openSheet(
+    '<h3>'+esc(title)+'</h3><p class="sub">'+esc(msg)+'</p>'+
+    '<div class="sheet-actions"><button class="btn pri" '+attr+'="'+id+'">تأكيد الحذف</button><button class="btn ghost" data-close="1">إلغاء</button></div>'
+  );
+}
+
+/* ================= الحساب ================= */
+function runPlan(){
+  if(!state.orders.length || !state.drivers.length){ toast('أضف طلبات وسائقين أولاً'); return; }
+  var btn=$('[data-run]');
+  if(btn){ btn.disabled=true; btn.innerHTML='جاري الحساب…'; }
+  setTimeout(function(){
+    try{
+      plan=solve();
+      renderPlan();
+      renderModel();
+      setTab('plan');
+      if(plan.covered===plan.orders.length){
+        toast('تم توزيع '+plan.covered+' طلب على '+plan.routes.filter(function(r){return r.seq.length;}).length+' سائق');
+      }else{
+        toast('بعض الطلبات لم تجد سعة مناسبة');
+      }
+    }catch(e){
+      toast('تعذّر إتمام الحساب');
+    }
+  },60);
+}
+
+/* ================= نسخ الورقة ================= */
+function sheetText(){
+  if(!plan) return '';
+  var d=new Date();
+  var L=[];
+  L.push('ورقة توزيع أمانة للتوصيل — '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear());
+  L.push('الطلبات: '+plan.covered+' · متوسط ساعة التسليم: '+m2t(plan.meanArrive)+' · آخر تسليم: '+m2t(plan.lastEnd));
+  L.push('المسافة الكلية: '+fmtKm(plan.totalDist)+' كم · التكلفة التقديرية: '+fmtMoney(plan.totalCost)+' ج.م');
+  L.push('');
+  plan.routes.forEach(function(r){
+    if(!r.seq.length) return;
+    L.push('● '+r.driver.name+' — '+vehicleLabel(r.driver.vehicle)+' — شيفت '+m2t(r.driver.from)+' إلى '+m2t(r.driver.to));
+    L.push('   الحمولة: '+r.weight+'/'+r.driver.cap+' كجم · المسار: '+fmtKm(r.dist)+' كم · يتحرك '+m2t(r.start)+' · آخر تسليم '+m2t(r.end));
+    r.stops.forEach(function(s,i){
+      L.push('   '+(i+1)+') '+m2t(s.arrive)+' — #'+s.o.code+' '+s.o.customer+' — '+areaName(s.o.area)+(s.late>0?' (تأخير '+Math.round(s.late)+' د)':''));
+    });
+    L.push('');
+  });
+  var idle=plan.routes.filter(function(r){ return !r.seq.length; });
+  if(idle.length){
+    L.push('بدون طلبات: '+idle.map(function(r){ return r.driver.name; }).join('، '));
+    L.push('');
+  }
+  return L.join('\n');
+}
+function copySheet(){
+  var txt=sheetText();
+  if(!txt){ toast('احسب التوزيع أولاً'); return; }
+  var done=function(){ toast('تم نسخ ورقة التوزيع'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){ fallbackCopy(txt,done); });
+  }else{ fallbackCopy(txt,done); }
+}
+function fallbackCopy(txt,cb){
+  var ta=document.createElement('textarea');
+  ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); cb(); }catch(e){ toast('تعذّر النسخ'); }
+  document.body.removeChild(ta);
+}
+
+/* ================= الأحداث ================= */
+document.addEventListener('click',function(ev){
+  var t=ev.target;
+  var tab=t.closest('[data-tab]');
+  if(tab){ setTab(tab.getAttribute('data-tab')); return; }
+
+  if(t.closest('[data-close]')){ closeSheet(); return; }
+
+  var add=t.closest('[data-add]');
+  if(add){ add.getAttribute('data-add')==='order'?orderSheet(null):driverSheet(null); return; }
+
+  var eo=t.closest('[data-edit-order]');
+  if(eo){ var o=state.orders.filter(function(x){return x.id===eo.getAttribute('data-edit-order');})[0]; if(o) orderSheet(o); return; }
+
+  var ed=t.closest('[data-edit-driver]');
+  if(ed){ var d=state.drivers.filter(function(x){return x.id===ed.getAttribute('data-edit-driver');})[0]; if(d) driverSheet(d); return; }
+
+  var do1=t.closest('[data-del-order]');
+  if(do1){ confirmSheet('حذف الطلب','سيُحذف الطلب من طلبات اليوم ويُعاد حساب التوزيع.','data-confirm-order',do1.getAttribute('data-del-order')); return; }
+
+  var dd=t.closest('[data-del-driver]');
+  if(dd){ confirmSheet('حذف السائق','سيُحذف السائق من قائمة اليوم وطلباته تُعاد توزيعها.','data-confirm-driver',dd.getAttribute('data-del-driver')); return; }
+
+  var co=t.closest('[data-confirm-order]');
+  if(co){
+    var oid=co.getAttribute('data-confirm-order');
+    state.orders=state.orders.filter(function(x){ return x.id!==oid; });
+    plan=null; save(); renderOrders(); renderPlan(); closeSheet(); toast('تم حذف الطلب'); return;
+  }
+  var cd=t.closest('[data-confirm-driver]');
+  if(cd){
+    var did=cd.getAttribute('data-confirm-driver');
+    state.drivers=state.drivers.filter(function(x){ return x.id!==did; });
+    plan=null; save(); renderDrivers(); renderPlan(); closeSheet(); toast('تم حذف السائق'); return;
+  }
+
+  var so=t.closest('[data-save-order]');
+  if(so){ saveOrder(so.getAttribute('data-save-order')); return; }
+
+  var sd=t.closest('[data-save-driver]');
+  if(sd){ saveDriver(sd.getAttribute('data-save-driver')); return; }
+
+  if(t.closest('[data-run]')){ runPlan(); return; }
+  if(t.closest('[data-copy]')){ copySheet(); return; }
+
+  var tg=t.closest('[data-toggle]');
+  if(tg){ var card=tg.closest('.card'); if(card) card.classList.toggle('open'); return; }
+});
+
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSheet(); });
+
+function saveOrder(id){
+  var customer=($('#f-customer').value||'').trim();
+  if(!customer){ toast('اكتب اسم العميل'); return; }
+  var weight=Math.max(1,Math.min(300,parseInt($('#f-weight').value,10)||1));
+  var from=t2m($('#f-from').value||'10:00');
+  var to=t2m($('#f-to').value||'14:00');
+  if(to<=from){ to=from+120; }
+  var area=$('#f-area').value, note=($('#f-note').value||'').trim();
+  if(id){
+    state.orders.forEach(function(o){ if(o.id===id){ o.customer=customer; o.weight=weight; o.from=from; o.to=to; o.area=area; o.note=note; } });
+  }else{
+    state.seq++;
+    state.orders.push({id:'o'+Date.now().toString(36), code:String(state.seq), customer:customer, area:area, weight:weight, from:from, to:to, note:note});
+  }
+  plan=null; save(); renderOrders(); renderPlan(); renderModel(); closeSheet();
+  toast(id?'تم تعديل الطلب':'تمت إضافة الطلب');
+}
+
+function saveDriver(id){
+  var name=($('#f-name').value||'').trim();
+  if(!name){ toast('اكتب اسم السائق'); return; }
+  var cap=Math.max(1,Math.min(1000,parseInt($('#f-cap').value,10)||25));
+  var from=t2m($('#f-from').value||'09:00');
+  var to=t2m($('#f-to').value||'17:00');
+  if(to<=from){ to=from+480; }
+  var vehicle=$('#f-vehicle').value, area=$('#f-area').value;
+  if(id){
+    state.drivers.forEach(function(d){ if(d.id===id){ d.name=name; d.cap=cap; d.from=from; d.to=to; d.vehicle=vehicle; d.area=area; } });
+  }else{
+    state.drivers.push({id:'d'+Date.now().toString(36), name:name, vehicle:vehicle, cap:cap, from:from, to:to, area:area});
+  }
+  plan=null; save(); renderDrivers(); renderPlan(); renderModel(); closeSheet();
+  toast(id?'تم تعديل السائق':'تمت إضافة السائق');
+}
+
+/* ================= تشغيل ================= */
+renderOrders();
+renderDrivers();
+renderPlan();
+renderModel();
+setTab('orders');
+
+window.addEventListener('beforeunload',function(){ save(); });
+})();
+</script>
+</body>
+</html>
