@@ -401,77 +401,66 @@ ul.defs li b b{background:none;border:0;padding:0;color:var(--gold2)}
 
     <div class="card mcard">
       <h3><span class="n">١</span> المشكلة</h3>
-      <p>شركة توصيل صغيرة في طنطا عندها مجموعة طلبات اليوم ومجموعة سائقين. المطلوب: توزيع كل طلب على سائق واحد بحيث يكون <b>إجمالي زمن التوصيل أقل ما يمكن</b>، مع عدم تجاوز سعة مركبة أي سائق، وعدم تجاوز طول شيفته، واحترام نافذة الوقت التي طلبها العميل.</p>
-      <p>هذا هو نموذج الإسناد (Assignment Problem) الذي دُرِس في المحاضرة التاسعة، بصيغة معمّمة (Generalized Assignment) لأن السائق قد يستلم أكثر من طلب في الشيفت الواحد، فتصبح المصفوفة غير مربعة والقيود أكثر من قيد الإسناد وحده.</p>
+      <p>شركة توصيل صغيرة في طنطا عندها مجموعة طلبات اليوم ومجموعة سائقين. المطلوب: توزيع كل طلب على سائق واحد بحيث يكون إجمالي زمن التوصيل أقل ما يمكن، مع عدم تجاوز سعة مركبة أي سائق، وعدم تجاوز طول شيفته، واحترام نافذة الوقت التي طلبها العميل.</p>
+      <p class="gloss">القرار: أي سائق يأخذ أي طلب. القيد الحقيقي: المركبة لها سعة، والسائق له شيفت، والعميل له نافذة وقت.</p>
     </div>
 
     <div class="card mcard">
       <h3><span class="n">٢</span> النموذج الرياضي</h3>
       <p>المجموعات: الطلبات <span dir="ltr">i = 1..n</span>، السائقون <span dir="ltr">j = 1..m</span>.</p>
-      <div class="eq">min Z = <em>Σᵢ Σⱼ cᵢⱼ xᵢⱼ</em>
-
-s.t.  Σⱼ xᵢⱼ = 1        ∀ i
-      Σᵢ wᵢ xᵢⱼ ≤ Qⱼ     ∀ j
-      Tⱼ(x) ≤ Sⱼ         ∀ j
-      aᵢ ≤ tᵢ ≤ bᵢ       ∀ i
-      xᵢⱼ ∈ {0,1}</div>
-      <ul class="defs">
-        <li><b dir="ltr">xᵢⱼ</b><span>١ إذا أُسند الطلب i للسائق j، و٠ غير ذلك.</span></li>
-        <li><b dir="ltr">cᵢⱼ</b><span>زمن تسليم الطلب i إذا أسنده للسائق j (انتقال + خدمة + انتظار حتى نافذته).</span></li>
-        <li><b dir="ltr">wᵢ</b><span>وزن الطلب، و<b dir="ltr">Qⱼ</b> سعة مركبة السائق j.</span></li>
-        <li><b dir="ltr">Tⱼ(x)</b><span>زمن مسار السائق j بعد ترتيب زياراته، و<b dir="ltr">Sⱼ</b> طول شيفته.</span></li>
-        <li><b dir="ltr">[aᵢ , bᵢ]</b><span>نافذة التسليم التي طلبها العميل.</span></li>
-      </ul>
-      <p class="gloss">القيد الأول: كل طلب يُسند لسائق واحد فقط. الثاني: مجموع أوزان طلبات السائق لا يتجاوز سعة مركبته. الثالث: زمن المسار لا يتجاوز طول الشيفت. الرابع: التسليم داخل نافذة الوقت. الخامس: المتغير ثنائي، إما ٠ أو ١.</p>
-      <p class="gloss">الهدف بهذا الشكل هو تقليل <b>مجموع أزمنة التسليم</b> لكل الطلبات، أي أن العميل يستلم طلبه في أقرب وقت ممكن. ويُضاف إلى المعامل <span dir="ltr">cᵢⱼ</span> حد صغير لزمن الانتقال كفاصل عند التساوي، وعقوبة كبيرة لأي طلب يخرج عن نافذته أو أي سائق يتجاوز شيفته، حتى لا يُقبل حل يخالف القيود أبداً.</p>
-    </div>
-
-    <div class="card mcard">
-      <h3><span class="n">٣</span> معامل التكلفة cᵢⱼ</h3>
-      <p>التكلفة ليست مسافة فقط، بل الزمن الذي يدفعه السائق فعلاً:</p>
-      <div class="eq">cᵢⱼ = d(j, i) / vⱼ × 60 + sᵢ</div>
-      <ul class="defs">
-        <li><b dir="ltr">d(j, i)</b><span>مسافة الطريق من موقع السائق j إلى منطقة الطلب i.</span></li>
-        <li><b dir="ltr">vⱼ</b><span>متوسط سرعة مركبة السائق داخل المدينة.</span></li>
-        <li><b dir="ltr">sᵢ</b><span>زمن الخدمة عند العميل: تحميل، تسليم، توقيع.</span></li>
-      </ul>
-    </div>
-
-    <div class="card mcard">
-      <h3><span class="n">٤</span> طريقة الحل</h3>
+      <div class="math">min&nbsp; Z = Σ<sub>i</sub> Σ<sub>j</sub> c<sub>ij</sub> x<sub>ij</sub></div>
+      <div class="math">s.t.&nbsp; Σ<sub>j</sub> x<sub>ij</sub> = 1 &nbsp;&nbsp; ∀ i</div>
+      <div class="math">Σ<sub>i</sub> w<sub>i</sub> x<sub>ij</sub> ≤ Q<sub>j</sub> &nbsp;&nbsp; ∀ j</div>
+      <div class="math">x<sub>ij</sub> ≥ 0</div>
       <ul>
-        <li>بناء مصفوفة التكاليف <span dir="ltr">cᵢⱼ</span> من بيانات اليوم: زمن الانتقال من موقع السائق إلى منطقة الطلب + زمن الخدمة.</li>
-        <li>بناء ثلاثة حلول مبدئية بطريقة <b>الإدراج الأقل تكلفة</b> (Cheapest Insertion)، كل حل بترتيب مختلف للطلبات: الأضيق نافذة أولاً، الأثقل وزناً أولاً، الأبكر بداية أولاً. كل طلب يوضع عند السائق الذي يضيف أقل زيادة للهدف.</li>
-        <li>ترتيب زيارات كل سائق بطريقة <b>الجار الأقرب</b> (Nearest Neighbor) ثم تحسينه بـ <b dir="ltr">2-opt</b> بتبديل أزواج الزيارات كلما قلّ الزمن.</li>
-        <li>تحسين كل حل بـ <b>البحث المحلي</b>: نقل طلب من سائق لآخر (Relocate)، أو تبديل طلبين بين سائقين (Swap)، ويُقبل التغيير إذا خفّض الهدف وظل التوزيع ممكناً داخل السعة.</li>
-        <li>اختيار أفضل الحلول الثلاثة بعد التحسين، ثم التحقق النهائي من القيود الأربعة وإخراج الورقة: من يأخذ ماذا، بأي ترتيب، وفي أي ساعة.</li>
+        <li><b>القيد الأول:</b> كل طلب يُسند لسائق واحد فقط — الطلب هو «العرض» في مصفوفة النقل، ومعروض مرة واحدة.</li>
+        <li><b>القيد الثاني:</b> مجموع أوزان طلبات السائق لا يتجاوز سعة مركبته — ده «الطلب» في مصفوفة النقل، وله متغير slack لأن السعة قد لا تُستخدم كلها.</li>
+        <li><b>الإسنادات المستحيلة</b> (نافذة الطلب خارج شيفت السائق، أو الوصول في أقرب وقت بعد نهاية النافذة) تُستبعد من النموذج تماماً، أي <span dir="ltr">x<sub>ij</sub> = 0</span>.</li>
+      </ul>
+      <p>القيود دي مصفوفة نقل: كل صف (طلب) معروض مرة واحدة، وكل عمود (سائق) له سعة. ومصفوفة قيود النقل <b>totally unimodular</b>، فحل السمبلكس بيطلع أعداداً صحيحة ٠/١ من غير أي تقريب — وده اللي بيخلي الخطة قابلة للتنفيذ على طول.</p>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">٣</span> معامل التكلفة c<sub>ij</sub></h3>
+      <p>التكلفة ليست مسافة فقط، بل الزمن الذي يدفعه السائق فعلاً:</p>
+      <div class="math">c<sub>ij</sub> = d(j, i) / v<sub>j</sub> × 60 + s<sub>i</sub></div>
+      <ul>
+        <li><b dir="ltr">d(j, i)</b><span>مسافة الطريق من موقع السائق j إلى منطقة الطلب i.</span></li>
+        <li><b dir="ltr">v<sub>j</sub></b><span>متوسط سرعة مركبة السائق داخل المدينة.</span></li>
+        <li><b dir="ltr">s<sub>i</sub></b><span>زمن الخدمة عند العميل: تحميل، تسليم، توقيع.</span></li>
       </ul>
     </div>
 
     <div class="card mcard">
-      <h3><span class="n">٥</span> لماذا لا تُستخدم طريقة المجرية مباشرة؟</h3>
-      <p>طريقة المجرية (Hungarian Method) تحل الحالة المربعة حيث كل سائق يأخذ طلباً واحداً فقط، وتصل إلى الحل الأمثل لتلك الحالة. في الواقع سائق واحد يأخذ عدة طلبات، والسعة والشيفت يمنعان بعض الإسنادات، فتصبح المسألة إسناداً معمماً (Generalized Assignment) وهي من نوع <span dir="ltr">NP-hard</span>. لذلك يستخدم الموقع بناء الحل ثم تحسينه بالبحث المحلي، ويضمن أن الناتج <b>حل أمثل محلياً</b> لا يمكن تحسينه بنقل أو تبديل طلب واحد.</p>
-    </div>
-
-    <div class="card mcard">
-      <h3><span class="n">٦</span> مساحة البحث</h3>
+      <h3><span class="n">٤</span> طريقة الحل: السمبلكس</h3>
+      <ol>
+        <li><b>الصيغة القياسية:</b> كل قيد ≤ بياخد متغير slack، وكل قيد = بياخد متغير صناعي عشان يبقى عندنا حل أساسي مبدئي نبدأ منه.</li>
+        <li><b>المرحلة الأولى:</b> بنصغّر مجموع المتغيرات الصناعية لحد ما يبقى صفر — كده لقينا <b>حل أساسي ممكن</b> (Initial Basic Feasible Solution) للنموذج الأصلي.</li>
+        <li><b>المرحلة التانية:</b> السمبلكس العادي — المتغير الداخل هو أنسب معامل سالب في صف Z، والخارج أصغر نسبة موجبة، وبعدين pivot وتكرار.</li>
+        <li><b>اختبار الأمثلية:</b> بنقف لما كل معاملات صف Z تبقى غير سالبة (reduced costs ≥ 0)، والقيمة اللي في خانة Z هي أقل قيمة ممكنة للهدف.</li>
+        <li><b>بعد الحل:</b> كل <span dir="ltr">x<sub>ij</sub></span> طلعت ٠ أو ١، فبنقرا منها توزيع الطلبات على السائقين، وبنرتب زيارات كل سائق حسب أقرب ميعاد انتهاء نافذة، وبنحسب وقت الوصول والانتظار والتأخير لكل طلب.</li>
+      </ol>
       <div class="kv" id="complexityBox"></div>
-      <p class="gloss">عدد التوزيعات الممكنة قبل أي تقييد = <span dir="ltr">mⁿ</span>. تعدادها كاملاً غير عملي، لذلك يبني الموقع حلاً ثم يفحص آلاف التوزيعات البديلة (نقل وتبديل) ويحتفظ بالأفضل — والنتيجة حل أمثل محلياً يُحسب في أجزاء من الثانية داخل المتصفح.</p>
     </div>
 
     <div class="card mcard">
-      <h3><span class="n">٧</span> مصفوفة التكاليف الحالية (دقائق)</h3>
+      <h3><span class="n">٥</span> ليه السمبلكس كفاية هنا</h3>
+      <p>النموذج خطي بالكامل وقيوده مصفوفة نقل، فالسمبلكس بيوصل للأمثل وبيطلع إسناداً صحيحاً من غير تقريب. مفيش أي خطوة بحث أو تحسين بعد كده؛ اللي بيحصل بعد الحل هو قراءة الخطة وحساب أزمنتها الفعلية، وعرض أي تأخير أو تجاوز شيفت في الورقة بصراحة.</p>
+    </div>
+
+    <div class="card mcard">
+      <h3><span class="n">٦</span> مصفوفة التكاليف الحالية (دقائق)</h3>
       <p class="gloss">الصفوف = الطلبات، الأعمدة = السائقون. الخانة = زمن الانتقال من موقع السائق إلى منطقة الطلب + زمن الخدمة. الأخضر = أقل سائق لكل طلب.</p>
       <div class="matrix"><table class="mx" id="mxTable"></table></div>
     </div>
 
     <div class="card mcard">
-      <h3><span class="n">٨</span> الافتراضات والمعاملات</h3>
+      <h3><span class="n">٧</span> الافتراضات والمعاملات</h3>
       <div class="kv" id="paramBox"></div>
     </div>
 
     <div class="card mcard">
-      <h3><span class="n">٩</span> ما تقيسه الورقة</h3>
+      <h3><span class="n">٨</span> ما تقيسه الورقة</h3>
       <ul>
         <li>الزمن الكلي لجميع المسارات، والزمن لكل سائق على حدة.</li>
         <li>المسافة الكلية وتكلفة التشغيل التقديرية (وقود + أجر وقت السائق).</li>
@@ -485,6 +474,7 @@ s.t.  Σⱼ xᵢⱼ = 1        ∀ i
       لوحة داخلية للموزّع — تُحسب على بيانات اليوم المحفوظة على هذا الجهاز
     </div>
   </section>
+
 
 </div>
 
@@ -623,185 +613,123 @@ function evalRoute(driver, seq){
           overtime:overtime, cost:cost, weight:weight, travel:travelSum, service:svcSum, start:start};
 }
 
-function nnSeq(driver, orders){
-  var rest=orders.slice(), pos=driver.area, out=[];
-  var v=VEHICLES[driver.vehicle]||VEHICLES.moto;
-  while(rest.length){
-    var bi=0, bd=Infinity;
-    for(var i=0;i<rest.length;i++){
-      var d=km(pos,rest[i].area)/v.speed*60;
-      if(d<bd){ bd=d; bi=i; }
+/* ---------- النموذج: مصفوفة إسناد/نقل ---------- */
+function pairAllowed(o,d){
+  if(o.to<d.from) return false;                 // النافذة انتهت قبل بداية الشيفت
+  if(o.from>d.to) return false;                 // النافذة تبدأ بعد نهاية الشيفت
+  if(d.from+travel(d.area,o.area,d.vehicle)>o.to) return false;  // مستحيل الوصول في الوقت
+  return true;
+}
+
+function buildModel(orders,drivers){
+  var vars=[], i, j, k;
+  for(i=0;i<orders.length;i++) for(j=0;j<drivers.length;j++)
+    if(pairAllowed(orders[i],drivers[j]))
+      vars.push({i:i, j:j, c:travel(drivers[j].area,orders[i].area,drivers[j].vehicle)+svc(orders[i])});
+  var nv=vars.length, A=[], b=[], sense=[];
+  for(i=0;i<orders.length;i++){
+    var row=new Array(nv).fill(0);
+    for(k=0;k<nv;k++) if(vars[k].i===i) row[k]=1;
+    A.push(row); b.push(1); sense.push('=');
+  }
+  for(j=0;j<drivers.length;j++){
+    var r2=new Array(nv).fill(0);
+    for(k=0;k<nv;k++) if(vars[k].j===j) r2[k]=orders[vars[k].i].weight;
+    A.push(r2); b.push(drivers[j].cap); sense.push('<=');
+  }
+  return {vars:vars, A:A, b:b, sense:sense, nv:nv};
+}
+
+/* ---------- السمبلكس على مرحلتين ---------- */
+function simplex(c, A, b, sense){
+  var m=A.length, n=c.length, i, j;
+  var nSlack=0, nArt=0;
+  for(i=0;i<m;i++){ if(sense[i]==='<=') nSlack++; else nArt++; }
+  var N=n+nSlack+nArt;
+  var T=[], basis=[], si=0, ai=0;
+  for(i=0;i<m;i++){
+    var row=new Array(N+1).fill(0);
+    for(j=0;j<n;j++) row[j]=A[i][j];
+    if(sense[i]==='<='){ row[n+si]=1; basis.push(n+si); si++; }
+    else { row[n+nSlack+ai]=1; basis.push(n+nSlack+ai); ai++; }
+    row[N]=b[i]; T.push(row);
+  }
+  function pivot(r,cc){
+    var pv=T[r][cc]; if(Math.abs(pv)<1e-12) return false;
+    var inv=1/pv; T[r]=T[r].map(function(v){return v*inv;});
+    for(var k=0;k<m;k++){
+      if(k===r) continue;
+      var f=T[k][cc]; if(Math.abs(f)<1e-12) continue;
+      T[k]=T[k].map(function(v,idx){return v-f*T[r][idx];});
     }
-    out.push(rest[bi]); pos=rest[bi].area; rest.splice(bi,1);
+    basis[r]=cc; return true;
   }
-  return out;
-}
-
-var W_TRAVEL=0.6, W_WAIT=0, W_LATE=60, W_OVER=60;
-
-function routePenalty(r){
-  var w=0;
-  for(var i=0;i<r.stops.length;i++) w+=r.stops[i].wait;
-  return r.late*W_LATE + r.overtime*W_OVER + w*W_WAIT;
-}
-
-var routeCache={};
-function buildRoute(driver, orders){
-  if(!orders || !orders.length) return evalRoute(driver,[]);
-  var ids=orders.map(function(o){return o.id;}).sort().join(',');
-  var key=driver.id+'|'+driver.vehicle+'|'+driver.from+'|'+driver.to+'|'+driver.area+'|'+ids;
-  if(routeCache[key]) return routeCache[key];
-  var cands=[nnSeq(driver,orders)];
-  cands.push(orders.slice().sort(function(a,b){return a.from-b.from;}));
-  cands.push(orders.slice().sort(function(a,b){return a.to-b.to;}));
-  var best=null, bestS=Infinity, i, j, r, s;
-  for(i=0;i<cands.length;i++){
-    r=evalRoute(driver,cands[i]); s=routePenalty(r);
-    if(s<bestS-1e-9){ bestS=s; best=cands[i].slice(); }
-  }
-  var guard=0, improved=true;
-  while(improved && guard++<30){
-    improved=false;
-    for(i=0;i<best.length-1;i++){
-      for(j=i+1;j<best.length;j++){
-        var cand=best.slice(0,i).concat(best.slice(i,j+1).reverse(), best.slice(j+1));
-        r=evalRoute(driver,cand); s=routePenalty(r);
-        if(s<bestS-1e-6){ bestS=s; best=cand; improved=true; }
+  function run(cost){
+    var iter=0, pivots=0;
+    while(iter++<20000){
+      var z=new Array(N+1).fill(0);
+      for(var r=0;r<m;r++){ var cb=cost(basis[r]); if(cb) for(var k=0;k<=N;k++) z[k]+=cb*T[r][k]; }
+      var enter=-1, best=-1e-9;
+      for(var k3=0;k3<N;k3++){ var rc=cost(k3)-z[k3]; if(rc<best){ best=rc; enter=k3; } }
+      if(enter<0) return {ok:true, iterations:iter, pivots:pivots};
+      var leave=-1, ratio=Infinity;
+      for(var r2=0;r2<m;r2++){
+        if(T[r2][enter]>1e-9){ var q=T[r2][N]/T[r2][enter]; if(q<ratio-1e-12){ ratio=q; leave=r2; } }
       }
+      if(leave<0) return {ok:false, unbounded:true, iterations:iter};
+      pivot(leave,enter); pivots++;
     }
+    return {ok:false, maxiter:true};
   }
-  var out=evalRoute(driver,best);
-  routeCache[key]=out;
-  return out;
-}
-
-function scoreRoutes(list){
-  var s=0, travel=0, delay=0;
-  for(var i=0;i<list.length;i++){
-    var r=list[i];
-    travel += r.travel;
-    for(var k2=0;k2<r.stops.length;k2++){
-      delay += Math.max(0, r.stops[k2].arrive - r.stops[k2].o.from);
-    }
-    s += routePenalty(r);
-  }
-  return s + delay + travel*W_TRAVEL;
-}
-
-function evalAssign(assign, orders, drivers){
-  var list=[], i, k;
-  for(i=0;i<drivers.length;i++){
-    var seq=[];
-    for(k=0;k<orders.length;k++) if(assign[k]===drivers[i].id) seq.push(orders[k]);
-    list.push(buildRoute(drivers[i],seq));
-  }
-  EVALS++;
-  return {routes:list, score:scoreRoutes(list)};
-}
-
-function weightOfSet(assign, orders, driverId){
-  var w=0;
-  for(var i=0;i<orders.length;i++) if(assign[i]===driverId) w+=orders[i].weight;
-  return w;
-}
-
-/* ---------- بناء حل مبدئي ---------- */
-function construct(orders, drivers, sortFn){
-  var idx=orders.map(function(o,i){return i;}).sort(sortFn(orders));
-  var assign=new Array(orders.length), load={}, sets={};
-  drivers.forEach(function(d){ load[d.id]=0; sets[d.id]=[]; });
-  idx.forEach(function(i){
-    var o=orders[i], bestJ=null, bestS=Infinity;
-    drivers.forEach(function(d){
-      if(load[d.id]+o.weight>d.cap) return;
-      sets[d.id].push(o);
-      var r=buildRoute(d, sets[d.id]);
-      var s=scoreRoutes([r]);
-      sets[d.id].pop();
-      if(s<bestS){ bestS=s; bestJ=d.id; }
-    });
-    if(bestJ){ assign[i]=bestJ; load[bestJ]+=o.weight; sets[bestJ].push(o); }
-    else assign[i]=null;
-  });
-  return assign;
-}
-
-/* ---------- بحث محلي ---------- */
-function improve(assign, orders, drivers, budgetMs){
-  var n=orders.length, i, j, k;
-  var cur=assign.slice();
-  var curScore=evalAssign(cur,orders,drivers).score;
-  var t0=Date.now(), pass=0, improved=true;
-
-  while(improved && pass++<8 && (Date.now()-t0)<budgetMs){
-    improved=false;
-    for(i=0;i<n;i++){
-      if(!cur[i]) continue;
-      for(j=0;j<drivers.length;j++){
-        var dj=drivers[j];
-        if(dj.id===cur[i]) continue;
-        if(weightOfSet(cur,orders,dj.id)+orders[i].weight>dj.cap) continue;
-        var cand=cur.slice(); cand[i]=dj.id;
-        var s=evalAssign(cand,orders,drivers).score;
-        if(s<curScore-1e-6){ cur=cand; curScore=s; improved=true; }
-      }
-    }
-    for(i=0;i<n;i++){
-      for(k=i+1;k<n;k++){
-        if(cur[i]===cur[k]||!cur[i]||!cur[k]) continue;
-        var a=null,b=null;
-        for(j=0;j<drivers.length;j++){ if(drivers[j].id===cur[i]) a=drivers[j]; if(drivers[j].id===cur[k]) b=drivers[j]; }
-        if(!a||!b) continue;
-        if(weightOfSet(cur,orders,a.id)-orders[i].weight+orders[k].weight>a.cap) continue;
-        if(weightOfSet(cur,orders,b.id)-orders[k].weight+orders[i].weight>b.cap) continue;
-        var c2=cur.slice(); c2[i]=b.id; c2[k]=a.id;
-        var s2=evalAssign(c2,orders,drivers).score;
-        if(s2<curScore-1e-6){ cur=c2; curScore=s2; improved=true; }
-      }
-    }
-  }
-  return {assign:cur, score:curScore};
+  var artIdx=[]; for(i=0;i<nArt;i++) artIdx.push(n+nSlack+i);
+  var ph1=run(function(k){ return artIdx.indexOf(k)>=0?1:0; });
+  var infeas=0;
+  for(i=0;i<m;i++) if(artIdx.indexOf(basis[i])>=0) infeas+=T[i][N];
+  if(infeas>1e-6) return {ok:false, infeasible:true, infeas:infeas};
+  var c2=new Array(N).fill(0);
+  for(j=0;j<n;j++) c2[j]=c[j];
+  for(i=0;i<nArt;i++) c2[n+nSlack+i]=1e6;
+  var ph2=run(function(k){ return c2[k]||0; });
+  var x=new Array(n).fill(0);
+  for(i=0;i<m;i++) if(basis[i]<n) x[basis[i]]=T[i][N];
+  var obj=0; for(j=0;j<n;j++) obj+=c[j]*x[j];
+  return {ok:true, x:x, obj:obj, iterations:(ph1.iterations||0)+(ph2.iterations||0), pivots:(ph1.pivots||0)+(ph2.pivots||0)};
 }
 
 /* ---------- الحل الكامل ---------- */
 function solve(){
-  routeCache={}; EVALS=0;
-  var orders=state.orders.slice();
-  var drivers=state.drivers.slice();
-  if(!orders.length || !drivers.length) return {routes:[], unassigned:orders, drivers:drivers, orders:orders, baseline:null};
+  EVALS=0;
+  var orders=state.orders.slice(), drivers=state.drivers.slice();
+  if(!orders.length || !drivers.length)
+    return {routes:[], unassigned:orders, drivers:drivers, orders:orders, baseline:null, lp:null};
 
-  var starts=[
-    construct(orders,drivers,function(os){ return function(a,b){ return (os[a].to-os[b].to) || (os[b].weight-os[a].weight); }; }),
-    construct(orders,drivers,function(os){ return function(a,b){ return (os[b].weight-os[a].weight) || (os[a].to-os[b].to); }; }),
-    construct(orders,drivers,function(os){ return function(a,b){ return (os[a].from-os[b].from) || (os[a].to-os[b].to); }; })
-  ];
+  var M=buildModel(orders,drivers);
+  var cost=M.vars.map(function(v){ return v.c; });
+  var res=simplex(cost, M.A, M.b, M.sense);
 
-  var best=null, i;
-  for(i=0;i<starts.length;i++){
-    var res=improve(starts[i], orders, drivers, 420);
-    if(!best || res.score<best.score) best=res;
-  }
-  var assign=best.assign;
-
-  /* إصلاح أي طلب لم يجد سعة */
-  for(i=0;i<orders.length;i++){
-    if(assign[i]) continue;
-    var pick=null, room=-1;
-    for(var j=0;j<drivers.length;j++){
-      var r=drivers[j].cap-weightOfSet(assign,orders,drivers[j].id);
-      if(r>=orders[i].weight && r>room){ room=r; pick=drivers[j].id; }
-    }
-    assign[i]=pick;
+  var assign=new Array(orders.length).fill(null), fractional=0;
+  if(res.ok && res.x){
+    M.vars.forEach(function(v,k){
+      var val=res.x[k];
+      if(val>1e-6){
+        if(val>1-1e-6) assign[v.i]=drivers[v.j].id;
+        else fractional++;
+      }
+    });
   }
 
-  var ev=evalAssign(assign, orders, drivers);
-  var routes=ev.routes, unassigned=[];
-  for(i=0;i<orders.length;i++) if(!assign[i]) unassigned.push(orders[i]);
+  var routes=drivers.map(function(d){
+    var seq=[];
+    for(var i=0;i<orders.length;i++) if(assign[i]===d.id) seq.push(orders[i]);
+    seq.sort(function(a,b){ return (a.to-b.to) || (a.from-b.from); });   // ترتيب الزيارات: الأقرب انتهاءً أولاً
+    return evalRoute(d,seq);
+  });
 
-  /* توزيع تقليدي للمقارنة: كل طلب لأقرب سائق بترتيب وصوله */
-  var base=new Array(orders.length);
-  for(i=0;i<orders.length;i++) base[i]=null;
-  var bl={};
+  var unassigned=[];
+  for(var i=0;i<orders.length;i++) if(!assign[i]) unassigned.push(orders[i]);
+
+  /* المقارنة: الطريقة الحالية في الشركة — كل طلب لأقرب سائق متاح */
+  var base=new Array(orders.length).fill(null), bl={};
   for(i=0;i<orders.length;i++){
     var bj=null, bv=Infinity;
     for(var j2=0;j2<drivers.length;j2++){
@@ -814,14 +742,16 @@ function solve(){
     }
     if(bj){ base[i]=bj; bl[bj]=(bl[bj]||0)+orders[i].weight; }
   }
-  var baseScore=null, baseMean=null;
-  var allBase=true;
-  for(i=0;i<base.length;i++) if(!base[i]) allBase=false;
-  if(allBase){
-    var bev=evalAssign(base, orders, drivers);
-    baseScore=bev.score;
+  var baseMean=null;
+  if(base.every(function(x){ return x; })){
+    var bev=drivers.map(function(d){
+      var seq=[];
+      for(var k=0;k<orders.length;k++) if(base[k]===d.id) seq.push(orders[k]);
+      seq.sort(function(a,b){ return (a.to-b.to)||(a.from-b.from); });
+      return evalRoute(d,seq);
+    });
     var bs=0, bn=0;
-    bev.routes.forEach(function(r){ r.stops.forEach(function(st){ bs+=st.arrive; bn++; }); });
+    bev.forEach(function(r){ r.stops.forEach(function(st){ bs+=st.arrive; bn++; }); });
     baseMean=bn?bs/bn:null;
   }
 
@@ -840,7 +770,9 @@ function solve(){
     totalTime:totalTime, totalDist:totalDist, totalCost:totalCost,
     totalLate:totalLate, totalOvertime:totalOver, covered:covered,
     workTime:workTime, meanArrive: covered? sumArrive/covered : 0, lastEnd:lastEnd,
-    baselineScore:baseScore, baselineMean:baseMean, evals:EVALS,
+    baselineScore:null, baselineMean:baseMean, evals:EVALS,
+    lp:{vars:M.nv, cons:M.A.length, obj:res.obj||0, iters:res.iterations||0, pivots:res.pivots||0,
+        ok:!!res.ok, fractional:fractional},
     at:new Date()
   };
 }
@@ -1117,18 +1049,20 @@ function renderPlan(){
       '<button class="btn pri" data-run>'+ico('bolt')+' إعادة الحساب</button>'+
       '<button class="btn ghost" data-copy>'+ico('copy')+' نسخ الورقة</button>'+
     '</div>'+
-    '<div class="foot">فُحصت '+plan.evals.toLocaleString('en-US')+' تركيبة توزيع بديلة داخل المتصفح</div>';
+    '<div class="foot">حُل النموذج بالسمبلكس في '+plan.lp.iters+' تكرار على '+plan.lp.vars+' متغير · قيمة الهدف '+Math.round(plan.lp.obj)+' دقيقة</div>';
 }
 
 /* ================= الإطار العلمي ================= */
 function renderModel(){
   var n=state.orders.length, m=state.drivers.length;
-  var space=Math.pow(m,n);
+  var lp=plan&&plan.lp;
   $('#complexityBox').innerHTML=
     '<span>عدد الطلبات n</span><b>'+n+'</b>'+
     '<span>عدد السائقين m</span><b>'+m+'</b>'+
-    '<span>عدد التوزيعات قبل التقييد (mⁿ)</span><b>'+ (space>1e12? space.toExponential(2) : space.toLocaleString('en-US')) +'</b>'+
-    '<span>توزيعات فُحصت في آخر حساب</span><b>'+((plan&&plan.evals)?plan.evals.toLocaleString('en-US'):'—')+'</b>';
+    '<span>عدد متغيرات النموذج (الأزواج المسموحة)</span><b>'+(lp?lp.vars:'—')+'</b>'+
+    '<span>عدد القيود (مرة لكل طلب + سعة كل سائق)</span><b>'+(lp?lp.cons:'—')+'</b>'+
+    '<span>تكرارات السمبلكس لحد الأمثلية</span><b>'+(lp?lp.iters:'—')+'</b>'+
+    '<span>قيمة الهدف (دقيقة: انتقال + خدمة)</span><b>'+(lp?Math.round(lp.obj):'—')+'</b>';
 
   var params=[];
   Object.keys(VEHICLES).forEach(function(k){
