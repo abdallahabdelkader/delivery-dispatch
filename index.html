@@ -432,11 +432,11 @@ ul.defs li b b{background:none;border:0;padding:0;color:var(--gold2)}
     </div>
 
     <div class="card mcard">
-      <h3><span class="n">٤</span> طريقة الحل: السمبلكس</h3>
+      <h3><span class="n">٤</span> طريقة الحل: السمبلكس المزدوج</h3>
       <ol>
         <li><b>الصيغة القياسية:</b> كل قيد ≤ بياخد متغير slack، وكل قيد = بياخد متغير صناعي عشان يبقى عندنا حل أساسي مبدئي نبدأ منه.</li>
         <li><b>المرحلة الأولى:</b> بنصغّر مجموع المتغيرات الصناعية لحد ما يبقى صفر — كده لقينا <b>حل أساسي ممكن</b> (Initial Basic Feasible Solution) للنموذج الأصلي.</li>
-        <li><b>المرحلة التانية:</b> السمبلكس العادي — المتغير الداخل هو أنسب معامل سالب في صف Z، والخارج أصغر نسبة موجبة، وبعدين pivot وتكرار.</li>
+        <li><b>السمبلكس المزدوج:</b> بنبدأ من حل ممكن مزدوجًا وغير ممكن أصليًا (صفوف الطلبات بالشكل −Σx+s=−1، فالأطراف اليمين سالبة والتكاليف المخفّضة غير سالبة). الخارج أكبر طرف أيمن سالب، والداخل أقل نسبة |c/a| بين المعاملات السالبة في صف الخارج، وpivot وتكرار لحد ما كل الأطراف اليمين تبقى غير سالبة.</li>
         <li><b>اختبار الأمثلية:</b> بنقف لما كل معاملات صف Z تبقى غير سالبة (reduced costs ≥ 0)، والقيمة اللي في خانة Z هي أقل قيمة ممكنة للهدف.</li>
         <li><b>بعد الحل:</b> كل <span dir="ltr">x<sub>ij</sub></span> طلعت ٠ أو ١، فبنقرا منها توزيع الطلبات على السائقين، وبنرتب زيارات كل سائق حسب أقرب ميعاد انتهاء نافذة، وبنحسب وقت الوصول والانتظار والتأخير لكل طلب.</li>
       </ol>
@@ -696,6 +696,49 @@ function simplex(c, A, b, sense){
   return {ok:true, x:x, obj:obj, iterations:(ph1.iterations||0)+(ph2.iterations||0), pivots:(ph1.pivots||0)+(ph2.pivots||0)};
 }
 
+/* ---------- السمبلكس المزدوج على نفس النموذج ---------- */
+function dualSimplex(c, A, b, sense){
+  var m=A.length, n=c.length, i, j, k;
+  var ncol=n+m, T=[];
+  for(i=0;i<m;i++) T.push(new Array(ncol+1).fill(0));
+  for(i=0;i<m;i++){
+    if(sense[i]==='='){ for(j=0;j<n;j++) T[i][j]=-A[i][j]; T[i][n+i]=1; T[i][ncol]=-b[i]; }
+    else { for(j=0;j<n;j++) T[i][j]=A[i][j]; T[i][n+i]=1; T[i][ncol]=b[i]; }
+  }
+  var obj=new Array(ncol).fill(0);
+  for(j=0;j<n;j++) obj[j]=c[j];
+  var piv=0, guard=0;
+  while(guard++<20000){
+    var r=-1, most=-1e-9;
+    for(i=0;i<m;i++) if(T[i][ncol]<most){ most=T[i][ncol]; r=i; }
+    if(r<0) break;                                  // مفيش طرف أيمن سالب => ممكن أصليًا وأمثل
+    var s=-1, best=Infinity;
+    for(k=0;k<ncol;k++) if(T[r][k]<-1e-9){ var ra=obj[k]/-T[r][k]; if(ra<best-1e-12){ best=ra; s=k; } }
+    if(s<0) return {ok:false, infeasible:true, iterations:piv};
+    var pv=T[r][s];
+    for(k=0;k<=ncol;k++) T[r][k]/=pv;
+    for(i=0;i<m;i++){
+      if(i===r || Math.abs(T[i][s])<1e-12) continue;
+      var f=T[i][s];
+      for(k=0;k<=ncol;k++) T[i][k]-=f*T[r][k];
+    }
+    var o=obj[s];
+    for(k=0;k<ncol;k++) obj[k]-=o*T[r][k];
+    obj[ncol]-=o*T[r][ncol];
+    piv++;
+  }
+  var x=new Array(n).fill(0);
+  for(j=0;j<n;j++){
+    var nz=0, bi=-1, unit=true;
+    for(i=0;i<m;i++){
+      if(Math.abs(T[i][j])>1e-9){ nz++; if(Math.abs(T[i][j]-1)<1e-9) bi=i; else unit=false; }
+    }
+    if(nz===1 && unit && bi>=0) x[j]=T[bi][ncol];
+  }
+  var objv=0; for(j=0;j<n;j++) objv+=c[j]*x[j];
+  return {ok:true, x:x, obj:objv, iterations:piv, pivots:piv};
+}
+
 /* ---------- الحل الكامل ---------- */
 function solve(){
   EVALS=0;
@@ -705,7 +748,8 @@ function solve(){
 
   var M=buildModel(orders,drivers);
   var cost=M.vars.map(function(v){ return v.c; });
-  var res=simplex(cost, M.A, M.b, M.sense);
+  var res=dualSimplex(cost, M.A, M.b, M.sense);
+  if(!res.ok || !res.x) res=simplex(cost, M.A, M.b, M.sense);
 
   var assign=new Array(orders.length).fill(null), fractional=0;
   if(res.ok && res.x){
@@ -1049,7 +1093,7 @@ function renderPlan(){
       '<button class="btn pri" data-run>'+ico('bolt')+' إعادة الحساب</button>'+
       '<button class="btn ghost" data-copy>'+ico('copy')+' نسخ الورقة</button>'+
     '</div>'+
-    '<div class="foot">حُل النموذج بالسمبلكس في '+plan.lp.iters+' تكرار على '+plan.lp.vars+' متغير · قيمة الهدف '+Math.round(plan.lp.obj)+' دقيقة</div>';
+    '<div class="foot">حُل النموذج بالسمبلكس المزدوج في '+plan.lp.iters+' تكرار على '+plan.lp.vars+' متغير · قيمة الهدف '+Math.round(plan.lp.obj)+' دقيقة</div>';
 }
 
 /* ================= الإطار العلمي ================= */
